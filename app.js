@@ -28,12 +28,12 @@
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- state ---------- */
-  function defaults() { return { phase: null, checked: {}, locked: false, prefs: { side: 'right', theme: 'day' } }; }
+  function defaults() { return { phase: null, checked: {}, locked: false, prefs: { theme: 'day' } }; }
   function load() {
     var d = defaults();
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.checked) { d.phase = s.phase; d.checked = s.checked; d.locked = !!s.locked; for (var k in s.prefs) d.prefs[k] = s.prefs[k]; }
+      if (s && s.checked) { d.phase = s.phase; d.checked = s.checked; d.locked = !!s.locked; if (s.prefs && s.prefs.theme) d.prefs.theme = s.prefs.theme; }
     } catch (e) {}
     return d;
   }
@@ -161,12 +161,13 @@
     var p = curPhase();
     var title = ui.confirm ? 'Confirm reset' : (ST.phase === PICK || ST.phase === TAXI ? '' : (p ? p.label : ''));
     var night = ST.prefs.theme === 'night';
+    // Header, left to right: EMERGENCY (pinned, left) | NEW FLIGHT (hold 2 s) | NIGHT MODE | PHASES (outer right edge)
     $('hdr').innerHTML =
       '<div class="hrow"><button class="em-btn" data-act="emerg">EMER-<br>GENCY</button>' +
       '<span class="hsp"></span>' +
+      '<button class="hbtn nf" id="nfBtn"><span class="fill" id="nfFill"></span><span class="lbl">NEW<br>FLIGHT</span></button>' +
       '<button class="hbtn" data-act="night" aria-pressed="' + night + '">NIGHT<br>MODE</button>' +
-      '<button class="hbtn" data-act="phases">PHASES</button>' +
-      '<button class="hbtn" data-act="settings">MENU</button></div>' +
+      '<button class="hbtn" data-act="phases">PHASES</button></div>' +
       '<div class="ttl"><div class="n">' + esc(title) + '</div></div>';
   }
   function sectionLabel(text) { return '<div class="sec">' + esc(text) + '</div>'; }
@@ -254,7 +255,45 @@
     $('bar').innerHTML = '<button class="btn" data-act="restartHere">↺ RESTART FROM THIS PHASE (double-tap)</button>';
   }
 
-  /* ---------- phases sheet / settings ---------- */
+  /* ---------- NEW FLIGHT: 2-second press-and-hold in the header ---------- */
+  var NF_HOLD_MS = 2000;
+  var nf = { timer: null, raf: null, start: 0 };
+  function newFlight() {
+    var kp = ST.prefs;                 // same as the old double-tap NEW FLIGHT: clear all, unlock, first phase, keep prefs
+    clearTimeout(advTimer); advTimer = null;
+    ST = defaults(); ST.prefs = kp; ST.phase = phases()[0].id;
+    ui.sheet = null; ui.confirm = null;
+    save(); render(); $('main').scrollTop = 0;
+  }
+  function nfFill(pct) { var f = $('nfFill'); if (f) f.style.width = pct + '%'; }
+  function nfEnd() {
+    clearTimeout(nf.timer); nf.timer = null;
+    if (nf.raf) cancelAnimationFrame(nf.raf);
+    nf.raf = null; nf.start = 0; nfFill(0);
+  }
+  function nfTick() {
+    if (!nf.start) return;
+    var pct = Math.min(100, (performance.now() - nf.start) / NF_HOLD_MS * 100);
+    nfFill(pct);
+    if (pct < 100) nf.raf = requestAnimationFrame(nfTick);
+  }
+  function nfStart(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+    nfEnd();
+    nf.start = performance.now();
+    nf.raf = requestAnimationFrame(nfTick);
+    nf.timer = setTimeout(function () { nfEnd(); newFlight(); }, NF_HOLD_MS);
+  }
+  function bindNewFlight() {
+    var b = $('nfBtn'); if (!b) return;
+    b.addEventListener('pointerdown', nfStart);
+    ['pointerup', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, nfEnd); });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  /* ---------- phases sheet ---------- */
   function renderSheet() {
     var el = $('sheet');
     if (!ui.sheet) { el.hidden = true; el.innerHTML = ''; return; }
@@ -274,12 +313,6 @@
             '<button class="rs" data-act="restartAt" data-id="' + u.id + '">↺ Restart from here<br>(double-tap)</button></div>';
         }
       });
-    } else {
-      var P = ST.prefs;
-      h += '<div class="sh"><span>MENU</span><button class="x" data-act="closeSheet">CLOSE</button></div>' +
-        '<div class="setrow"><label>Seat side (mirrors controls)</label><div class="seg-row"><button class="chip" data-act="pref" data-k="side" data-v="left" aria-pressed="' + (P.side === 'left') + '">LEFT SEAT</button><button class="chip" data-act="pref" data-k="side" data-v="right" aria-pressed="' + (P.side === 'right') + '">RIGHT SEAT</button></div></div>' +
-        '<div class="setrow"><label>Display</label><div class="seg-row"><button class="chip" data-act="pref" data-k="theme" data-v="day" aria-pressed="' + (P.theme === 'day') + '">DAY</button><button class="chip" data-act="pref" data-k="theme" data-v="night" aria-pressed="' + (P.theme === 'night') + '">NIGHT</button></div></div>' +
-        '<div class="setrow"><button class="chip" style="width:100%;border-color:var(--em)" data-act="newFlight">NEW FLIGHT — CLEAR ALL (double-tap)</button></div>';
     }
     el.innerHTML = h + '</div>';
   }
@@ -319,8 +352,8 @@
 
   function render() {
     if (ST.prefs.theme === 'red') ST.prefs.theme = 'night';
-    var app = $('app'); app.dataset.side = ST.prefs.side; app.dataset.theme = ST.prefs.theme;
-    renderHeader(); renderMain(); renderFlow(); renderBar(); renderSheet(); renderEmerg(); renderConfirm();
+    var app = $('app'); app.dataset.theme = ST.prefs.theme;
+    renderHeader(); bindNewFlight(); renderMain(); renderFlow(); renderBar(); renderSheet(); renderEmerg(); renderConfirm();
   }
 
   /* ---------- events ---------- */
@@ -336,13 +369,10 @@
       case 'openConfirm': ui.confirm = ST.phase; renderConfirm(); break;
       case 'cancelConfirm': holdEnd(); ui.confirm = null; renderConfirm(); break;
       case 'phases': ui.sheet = 'phases'; renderSheet(); break;
-      case 'settings': ui.sheet = 'settings'; renderSheet(); break;
       case 'closeSheet': ui.sheet = null; renderSheet(); break;
       case 'night': ST.prefs.theme = ST.prefs.theme === 'night' ? 'day' : 'night'; save(); render(); break;
-      case 'pref': ST.prefs[t.dataset.k] = t.dataset.v; save(); render(); break;
       case 'restartHere': dbl('rh', restartHere); break;
       case 'restartAt': dbl('r:' + id, function () { restartFrom(id); }); break;
-      case 'newFlight': dbl('new', function () { var kp = ST.prefs; ST = defaults(); ST.prefs = kp; ST.phase = phases()[0].id; ui.sheet = null; save(); render(); }); break;
       case 'emerg': ui.emerg = 'list'; renderEmerg(); break;
       case 'emClose': ui.emerg = null; ui.emDone = {}; renderEmerg(); break;
       case 'emList': ui.emerg = 'list'; renderEmerg(); break;

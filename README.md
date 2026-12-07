@@ -23,5 +23,5 @@ On iPhone, host it over HTTPS, open in Safari and use Share > Add to Home Screen
 - Once BEFORE TAKEOFF is reached, the earlier phases (CABIN INSPECTION through taxiing) are locked in PHASES. NEW FLIGHT clears the lock.
 - TAXI BACK button on AFTER LANDING opens a "Confirm reset" screen; a 1.5 s hold restarts from BEFORE TAKEOFF.
 - MISSED APPROACH button on DESCENT/APPROACH, BEFORE LANDING and GO-AROUND; a 1.5 s hold restarts from CLIMB (NO EARLIER THAN 400' AGL).
-- Restart from this phase (double-tap), PHASES list (jump, or restart from any phase with double-tap), Emergency button (full-screen procedures), seat-side toggle in MENU, RED LIGHT toggle in the pinned header, night mode in MENU.
+- Restart from this phase (double-tap), PHASES list (jump, or restart from any phase with double-tap), Emergency button (full-screen procedures, pinned top left). Header, left to right: EMERGENCY, NEW FLIGHT (2-second press-and-hold: clears all checks, unlocks, goes to the first phase, keeps the display setting), NIGHT MODE toggle, PHASES. There is no MENU and no seat-side option (left-seat layout only).
 - State is saved to localStorage key `da40.state.v2`.
