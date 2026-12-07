@@ -1,0 +1,3020 @@
+{
+ "schema": 1,
+ "airframe": {
+  "id": "da40-180",
+  "name": "Diamond DA40-180",
+  "source": "Chennault Flying Service DA-40 Abbreviated Flight Crew Checklist, 8 Mar 2024",
+  "disclaimer": "Prototype, not for flight use. For training only; reference the AFM in a real emergency/abnormal operation."
+ },
+ "phases": [
+  {
+   "id": "cabin_inspection",
+   "label": "CABIN INSPECTION",
+   "ground": true,
+   "items": [
+    {
+     "item": "CANOPY/DOOR",
+     "action": "UNDAMAGED & CLEAN",
+     "id": "cabin_inspection.1",
+     "groundOnly": true
+    },
+    {
+     "item": "CANOPY/DOOR",
+     "action": "UNLOCKED (key vertical)",
+     "id": "cabin_inspection.2",
+     "groundOnly": true
+    },
+    {
+     "item": "A/C REGIS & AIRWORTHINESS CERT",
+     "action": "PRESENT",
+     "id": "cabin_inspection.3",
+     "groundOnly": true
+    },
+    {
+     "item": "AIRCRAFT FLIGHT MANUAL",
+     "action": "ACCESSIBLE",
+     "id": "cabin_inspection.4",
+     "groundOnly": true
+    },
+    {
+     "item": "ALL ELECTRICAL EQUIPMENT",
+     "action": "OFF",
+     "id": "cabin_inspection.5",
+     "groundOnly": true
+    },
+    {
+     "item": "FIRE EXTINGUISHER",
+     "action": "CHECK/STOWED",
+     "id": "cabin_inspection.6",
+     "groundOnly": true
+    },
+    {
+     "item": "FLIGHT CONTROL LOCK",
+     "action": "REMOVE & STOW",
+     "id": "cabin_inspection.7",
+     "groundOnly": true
+    },
+    {
+     "item": "TRIM",
+     "action": "SET FOR T/O",
+     "id": "cabin_inspection.8",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "IDLE",
+     "id": "cabin_inspection.9",
+     "groundOnly": true
+    },
+    {
+     "item": "PROPELLER",
+     "action": "FULL FWD",
+     "id": "cabin_inspection.10",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "LEAN",
+     "id": "cabin_inspection.11",
+     "groundOnly": true
+    },
+    {
+     "item": "IGNITION",
+     "action": "OFF, KEY REMOVED",
+     "id": "cabin_inspection.12",
+     "groundOnly": true
+    },
+    {
+     "item": "BAT MASTER SWITCH",
+     "action": "ON",
+     "id": "cabin_inspection.13",
+     "groundOnly": true
+    },
+    {
+     "night": true,
+     "item": "INST & MAP LIGHTS",
+     "action": "CHECK, OFF",
+     "id": "cabin_inspection.14",
+     "groundOnly": true
+    },
+    {
+     "item": "STROBE & LANDING LIGHTS",
+     "action": "CHECK, OFF",
+     "id": "cabin_inspection.15",
+     "groundOnly": true
+    },
+    {
+     "night": true,
+     "item": "TAXI & POSITION LTS",
+     "action": "CHECK, OFF",
+     "id": "cabin_inspection.16",
+     "groundOnly": true
+    },
+    {
+     "ifr": true,
+     "item": "PITOT HEAT",
+     "action": "CHECK",
+     "id": "cabin_inspection.17",
+     "groundOnly": true
+    },
+    {
+     "item": "CIRCUIT BREAKERS",
+     "action": "CHECK",
+     "id": "cabin_inspection.18",
+     "groundOnly": true
+    },
+    {
+     "item": "FUEL QUANTITY GAUGE",
+     "action": "CHECK",
+     "id": "cabin_inspection.19",
+     "groundOnly": true
+    },
+    {
+     "item": "FLAPS & IND LIGHTS",
+     "action": "CK T/O, LDG, T/O",
+     "id": "cabin_inspection.20",
+     "groundOnly": true
+    },
+    {
+     "item": "BAT MASTER SWITCH",
+     "action": "OFF",
+     "id": "cabin_inspection.21",
+     "groundOnly": true
+    },
+    {
+     "item": "BAGGAGE",
+     "action": "STOWED & SECURE",
+     "id": "cabin_inspection.22",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "left_wing_inspection",
+   "label": "LEFT WING INSPECTION",
+   "ground": true,
+   "items": [
+    {
+     "item": "STEP",
+     "action": "INSPECT",
+     "id": "left_wing_inspection.1",
+     "groundOnly": true
+    },
+    {
+     "item": "LEFT MAIN LANDING GEAR",
+     "action": "CHECK",
+     "id": "left_wing_inspection.2",
+     "groundOnly": true
+    },
+    {
+     "item": "TIRE (36 PSI)",
+     "action": "CHECK INFLATION & CONDITION",
+     "id": "left_wing_inspection.3",
+     "groundOnly": true
+    },
+    {
+     "item": "TANK DRAIN PORT",
+     "action": "SUMP, CK PROPER FUEL",
+     "id": "left_wing_inspection.4",
+     "groundOnly": true
+    },
+    {
+     "item": "STALL WARNING",
+     "action": "CHECK",
+     "id": "left_wing_inspection.5",
+     "groundOnly": true
+    },
+    {
+     "item": "WING SURFACES & LEADING EDGE",
+     "action": "CHECK",
+     "id": "left_wing_inspection.6",
+     "groundOnly": true
+    },
+    {
+     "item": "TANK FILLER CAP",
+     "action": "CHECK QUANTITY & SECURE",
+     "id": "left_wing_inspection.7",
+     "groundOnly": true,
+     "notes": [
+      {
+       "k": "NOTE",
+       "t": "If you can't visually confirm quantity then required to check w/ fuel quantity measuring device"
+      }
+     ]
+    },
+    {
+     "item": "PITOT-STATIC PROBE",
+     "action": "CLEAN, ORFICES OPEN",
+     "id": "left_wing_inspection.8",
+     "groundOnly": true
+    },
+    {
+     "item": "FUEL TANK VENT",
+     "action": "CHECK",
+     "id": "left_wing_inspection.9",
+     "groundOnly": true
+    },
+    {
+     "item": "LANDING & TAXI LIGHT COVER",
+     "action": "CHECK",
+     "id": "left_wing_inspection.10",
+     "groundOnly": true
+    },
+    {
+     "item": "TIE-DOWN & WHEEL CHOCK",
+     "action": "REMOVE",
+     "id": "left_wing_inspection.11",
+     "groundOnly": true
+    },
+    {
+     "item": "WING STRIKE AREA & WINGTIP",
+     "action": "INSPECT",
+     "id": "left_wing_inspection.12",
+     "groundOnly": true
+    },
+    {
+     "item": "AILERON PADDLE",
+     "action": "INSPECT FOR FOD",
+     "id": "left_wing_inspection.13",
+     "groundOnly": true
+    },
+    {
+     "item": "AILERON/LINKAGE/HINGES/SAFETY PIN",
+     "action": "INSPECT",
+     "id": "left_wing_inspection.14",
+     "groundOnly": true
+    },
+    {
+     "item": "FLAP/LINKAGE/HINGES/SAFETY PIN",
+     "action": "INSPECT",
+     "id": "left_wing_inspection.15",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "fuselage_empennage_inspection",
+   "label": "FUSELAGE & EMPENNAGE INSPECTION",
+   "ground": true,
+   "items": [
+    {
+     "item": "REAR CABIN DOOR & WINDOW",
+     "action": "INSPECT",
+     "id": "fuselage_empennage_inspection.1",
+     "groundOnly": true,
+     "notes": [
+      {
+       "k": "",
+       "t": "Make sure safety catch engages"
+      }
+     ]
+    },
+    {
+     "item": "ANTENNAS",
+     "action": "INSPECT",
+     "id": "fuselage_empennage_inspection.2",
+     "groundOnly": true
+    },
+    {
+     "item": "STABILIZERS & CONTROL SURFACES",
+     "action": "INSPECT",
+     "id": "fuselage_empennage_inspection.3",
+     "groundOnly": true
+    },
+    {
+     "item": "ELEV TRIM TAB",
+     "action": "INSPECT, CK LOCKING WIRE",
+     "id": "fuselage_empennage_inspection.4",
+     "groundOnly": true
+    },
+    {
+     "item": "TAIL SKID & LOWER FIN",
+     "action": "INSPECT",
+     "id": "fuselage_empennage_inspection.5",
+     "groundOnly": true
+    },
+    {
+     "item": "TAIL TIE-DOWN",
+     "action": "REMOVE",
+     "id": "fuselage_empennage_inspection.6",
+     "groundOnly": true
+    },
+    {
+     "item": "FUSELAGE SKIN & WINDOW",
+     "action": "INSPECT",
+     "id": "fuselage_empennage_inspection.7",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "right_wing_inspection",
+   "label": "RIGHT WING INSPECTION",
+   "ground": true,
+   "items": [
+    {
+     "item": "FLAP/LINKAGE/HINGES/SAFETY PIN",
+     "action": "INSPECT",
+     "id": "right_wing_inspection.1",
+     "groundOnly": true
+    },
+    {
+     "item": "AILERON/LINKAGE/HINGES/SAFETY PIN",
+     "action": "INSPECT",
+     "id": "right_wing_inspection.2",
+     "groundOnly": true
+    },
+    {
+     "item": "AILERON PADDLE",
+     "action": "INSPECT FOR FOD",
+     "id": "right_wing_inspection.3",
+     "groundOnly": true
+    },
+    {
+     "item": "WING STRIKE AREA & WINGTIP",
+     "action": "INSPECT",
+     "id": "right_wing_inspection.4",
+     "groundOnly": true
+    },
+    {
+     "item": "TIE-DOWN & WHEEL CHOCK",
+     "action": "REMOVE",
+     "id": "right_wing_inspection.5",
+     "groundOnly": true
+    },
+    {
+     "item": "FUEL TANK VENT",
+     "action": "CHECK",
+     "id": "right_wing_inspection.6",
+     "groundOnly": true
+    },
+    {
+     "item": "TANK FILLER CAP",
+     "action": "CHECK QUANTITY & SECURE",
+     "id": "right_wing_inspection.7",
+     "groundOnly": true,
+     "notes": [
+      {
+       "k": "NOTE",
+       "t": "If you can't visually confirm quantity then required to check w/ fuel quantity measuring device"
+      }
+     ]
+    },
+    {
+     "item": "WING SURFACES & LEADING EDGE",
+     "action": "CHECK",
+     "id": "right_wing_inspection.8",
+     "groundOnly": true
+    },
+    {
+     "item": "TANK DRAIN PORT",
+     "action": "SUMP, CK PROPER FUEL",
+     "id": "right_wing_inspection.9",
+     "groundOnly": true
+    },
+    {
+     "item": "TIRE (36 PSI)",
+     "action": "CHECK INFLATION & CONDITION",
+     "id": "right_wing_inspection.10",
+     "groundOnly": true
+    },
+    {
+     "item": "RIGHT MAIN LANDING GEAR",
+     "action": "CHECK",
+     "id": "right_wing_inspection.11",
+     "groundOnly": true
+    },
+    {
+     "item": "STEP",
+     "action": "INSPECT",
+     "id": "right_wing_inspection.12",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "nose_engine_inspection",
+   "label": "NOSE/ENGINE INSPECTION",
+   "ground": true,
+   "items": [
+    {
+     "item": "OIL QUANTITY",
+     "id": "nose_engine_inspection.1",
+     "groundOnly": true,
+     "sub": [
+      {
+       "t": "MIN 6 QTS (IFR)"
+      },
+      {
+       "t": "MIN 4 QTS (VFR)"
+      },
+      {
+       "t": "NO MORE THAN 7 QTS"
+      }
+     ]
+    },
+    {
+     "item": "COWLING",
+     "action": "INSPECT",
+     "id": "nose_engine_inspection.2",
+     "groundOnly": true
+    },
+    {
+     "item": "3 AIR INTAKES",
+     "action": "CLEAR",
+     "id": "nose_engine_inspection.3",
+     "groundOnly": true
+    },
+    {
+     "item": "PROPELLER & SPINNER",
+     "action": "INSPECT",
+     "id": "nose_engine_inspection.4",
+     "groundOnly": true
+    },
+    {
+     "item": "NOSE GEAR",
+     "action": "CHECK",
+     "id": "nose_engine_inspection.5",
+     "groundOnly": true
+    },
+    {
+     "item": "NOSE TIRE (29 PSI)/TREAD",
+     "action": "INSPECT",
+     "id": "nose_engine_inspection.6",
+     "groundOnly": true
+    },
+    {
+     "item": "NOSE WHEEL CHOCK",
+     "action": "REMOVE",
+     "id": "nose_engine_inspection.7",
+     "groundOnly": true
+    },
+    {
+     "item": "EXHAUST",
+     "action": "INSPECT",
+     "id": "nose_engine_inspection.8",
+     "groundOnly": true
+    },
+    {
+     "item": "FWD CABIN AIR INLETS",
+     "action": "INSPECT",
+     "id": "nose_engine_inspection.9",
+     "groundOnly": true
+    },
+    {
+     "item": "ANTENNAS",
+     "action": "INSPECT",
+     "id": "nose_engine_inspection.10",
+     "groundOnly": true
+    },
+    {
+     "item": "GASCOLATOR",
+     "action": "SUMP/CK FOR CONTAINMENTS",
+     "id": "nose_engine_inspection.11",
+     "groundOnly": true
+    },
+    {
+     "item": "FUSELAGE BELLY",
+     "action": "CHECK CONTAMINATION",
+     "id": "nose_engine_inspection.12",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "before_engine_start",
+   "label": "BEFORE ENGINE START",
+   "ground": true,
+   "items": [
+    {
+     "item": "PREFLIGHT INSPECTION",
+     "action": "COMPLETE",
+     "id": "before_engine_start.1",
+     "groundOnly": true
+    },
+    {
+     "item": "REAR DOOR",
+     "action": "CLOSED & LOCKED",
+     "id": "before_engine_start.2",
+     "groundOnly": true,
+     "notes": [
+      {
+       "k": "",
+       "t": "Check Inside Handle Flush with Door"
+      }
+     ]
+    },
+    {
+     "item": "HOBBS METER",
+     "action": "RECORD",
+     "id": "before_engine_start.3",
+     "groundOnly": true
+    },
+    {
+     "item": "SAFETY BELTS",
+     "action": "FASTENED & ADJUSTED",
+     "id": "before_engine_start.4",
+     "groundOnly": true
+    },
+    {
+     "item": "PAX CREW BRIEFING",
+     "action": "COMPLETE",
+     "id": "before_engine_start.5",
+     "groundOnly": true
+    },
+    {
+     "item": "FRONT CANOPY",
+     "action": "POSITION 1 or 2",
+     "id": "before_engine_start.6",
+     "groundOnly": true
+    },
+    {
+     "item": "PARKING BRAKE",
+     "action": "SET & HOLD TOE BRAKES",
+     "id": "before_engine_start.7",
+     "groundOnly": true
+    },
+    {
+     "item": "FLIGHT CONTROLS",
+     "action": "CHECK",
+     "id": "before_engine_start.8",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "IDLE",
+     "id": "before_engine_start.9",
+     "groundOnly": true
+    },
+    {
+     "item": "PROP CONTROL",
+     "action": "HIGH RPM",
+     "id": "before_engine_start.10",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "CUT-OFF",
+     "id": "before_engine_start.11",
+     "groundOnly": true
+    },
+    {
+     "item": "ALTERNATE AIR",
+     "action": "OFF",
+     "id": "before_engine_start.12",
+     "groundOnly": true
+    },
+    {
+     "item": "ALTERNATE STATIC VALVE",
+     "action": "CLOSED",
+     "id": "before_engine_start.13",
+     "groundOnly": true
+    },
+    {
+     "item": "AVIONICS MASTER/ESS BUSS",
+     "action": "OFF",
+     "id": "before_engine_start.14",
+     "groundOnly": true
+    },
+    {
+     "item": "BAT MASTER SWITCH",
+     "action": "ON",
+     "id": "before_engine_start.15",
+     "groundOnly": true
+    },
+    {
+     "item": "G1000 MFD DATABASE",
+     "action": "VERIFY DATE",
+     "id": "before_engine_start.16",
+     "groundOnly": true
+    },
+    {
+     "item": "G1000 MFD",
+     "action": "SELECT ENGINE PAGE",
+     "id": "before_engine_start.17",
+     "groundOnly": true
+    },
+    {
+     "item": "RUDDER PEDALS",
+     "action": "ADJUSTED",
+     "id": "before_engine_start.18",
+     "groundOnly": true
+    },
+    {
+     "item": "FUEL QUANTITY",
+     "action": "RESET/ADD FUEL A/R",
+     "id": "before_engine_start.19",
+     "groundOnly": true
+    },
+    {
+     "item": "FUEL TANK SELECTOR",
+     "action": "SET FULLEST TANK",
+     "id": "before_engine_start.20",
+     "groundOnly": true
+    },
+    {
+     "item": "STROBE LIGHTS",
+     "action": "ON",
+     "id": "before_engine_start.21",
+     "groundOnly": true
+    },
+    {
+     "night": true,
+     "item": "POSITION LIGHTS",
+     "action": "ON",
+     "id": "before_engine_start.22",
+     "groundOnly": true
+    },
+    {
+     "item": "WINDOW",
+     "action": "OPEN AND YELL \"CLEAR\"",
+     "id": "before_engine_start.23",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "engine_start_cold_engine",
+   "label": "ENGINE START (COLD ENGINE)",
+   "ground": true,
+   "variant": "cold",
+   "items": [
+    {
+     "item": "ELECTRIC FUEL PUMP",
+     "action": "ON, NOTE PUMP NOISE",
+     "id": "engine_start_cold_engine.1",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "1.5\" FWD FROM IDLE",
+     "id": "engine_start_cold_engine.2",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "RICH 3-5 seconds THEN CUTOFF",
+     "id": "engine_start_cold_engine.3",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "0.5\" FWD FROM IDLE",
+     "id": "engine_start_cold_engine.4",
+     "groundOnly": true
+    },
+    {
+     "item": "STARTER",
+     "action": "ENGAGE, RELEASE AS ENGINE FIRES",
+     "id": "engine_start_cold_engine.5",
+     "groundOnly": true,
+     "notes": [
+      {
+       "k": "CAUTION",
+       "t": "If key is released, completely let go of the key and wait for the propeller to stop before re-engaging the starter. Do not engage the starter if the prop is moving. Serious engine damage can result."
+      },
+      {
+       "k": "CAUTION",
+       "t": "Do not crank the engine more than 10 sec. at a time. After cranking let the starter cool 20 seconds. After 6 attempts, let the starter cool for 30 minutes before further attempts."
+      }
+     ]
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "engine_start_warm_engine",
+   "label": "ENGINE START (WARM ENGINE)",
+   "ground": true,
+   "variant": "warm",
+   "items": [
+    {
+     "item": "ELECTRIC FUEL PUMP",
+     "action": "ON, NOTE PUMP NOISE",
+     "id": "engine_start_warm_engine.1",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "1.0\" FWD FROM IDLE",
+     "id": "engine_start_warm_engine.2",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "RICH 1-3 seconds THEN CUTOFF",
+     "id": "engine_start_warm_engine.3",
+     "groundOnly": true
+    },
+    {
+     "item": "STARTER",
+     "action": "ENGAGE, RELEASE AS ENGINE FIRES",
+     "id": "engine_start_warm_engine.4",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "engine_start_flooded_engine",
+   "label": "ENGINE START (FLOODED ENGINE)",
+   "ground": true,
+   "variant": "flooded",
+   "items": [
+    {
+     "item": "ELECTRIC FUEL PUMP",
+     "action": "ON, NOTE PUMP NOISE",
+     "id": "engine_start_flooded_engine.1",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "LEAN/CUT-OFF",
+     "id": "engine_start_flooded_engine.2",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "AT MID-POSITION",
+     "id": "engine_start_flooded_engine.3",
+     "groundOnly": true
+    },
+    {
+     "item": "STARTER",
+     "action": "ENGAGE, RELEASE AS ENGINE FIRES",
+     "id": "engine_start_flooded_engine.4",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "PULL BACK TO IDLE WHEN ENG STARTS",
+     "id": "engine_start_flooded_engine.5",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "when_engine_starts",
+   "label": "WHEN ENGINE STARTS",
+   "ground": true,
+   "items": [
+    {
+     "item": "MIXTURE",
+     "action": "RAPIDLY MOVE TO RICH",
+     "id": "when_engine_starts.1",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "1000 RPM",
+     "id": "when_engine_starts.2",
+     "groundOnly": true
+    },
+    {
+     "item": "OIL PRESSURE",
+     "action": "GREEN ARC W/IN 15 SEC",
+     "id": "when_engine_starts.3",
+     "groundOnly": true
+    },
+    {
+     "item": "ELECTRICAL FUEL PUMP",
+     "action": "OFF",
+     "id": "when_engine_starts.4",
+     "groundOnly": true
+    },
+    {
+     "item": "ALTERNATOR SWITCH",
+     "action": "ON",
+     "id": "when_engine_starts.5",
+     "groundOnly": true
+    },
+    {
+     "item": "AMMETER",
+     "action": "CHECK",
+     "id": "when_engine_starts.6",
+     "groundOnly": true
+    },
+    {
+     "item": "AVIONICS MASTER",
+     "action": "ON",
+     "id": "when_engine_starts.7",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "1200 RPM",
+     "id": "when_engine_starts.8",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "LEAN TO MAX POWER",
+     "id": "when_engine_starts.9",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "1000 RPM",
+     "id": "when_engine_starts.10",
+     "groundOnly": true
+    },
+    {
+     "item": "PFD ANNUNCIATOR",
+     "action": "CHECK",
+     "id": "when_engine_starts.11",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "before_taxi",
+   "label": "BEFORE TAXI",
+   "ground": true,
+   "items": [
+    {
+     "item": "FLAPS",
+     "action": "T/O",
+     "id": "before_taxi.1",
+     "groundOnly": true
+    },
+    {
+     "item": "TRANSPONDER",
+     "action": "SET CODE",
+     "id": "before_taxi.2",
+     "groundOnly": true
+    },
+    {
+     "item": "ATIS/WX",
+     "action": "OBTAIN",
+     "id": "before_taxi.3",
+     "groundOnly": true
+    },
+    {
+     "item": "AVIONICS & NAV EQUIPMENT",
+     "action": "SET",
+     "id": "before_taxi.4",
+     "groundOnly": true
+    },
+    {
+     "item": "FLIGHT INSTRUMENTS",
+     "action": "SET & CHECKED",
+     "id": "before_taxi.5",
+     "groundOnly": true
+    },
+    {
+     "item": "AUTOPILOT TEST",
+     "action": "PERFORM",
+     "id": "before_taxi.6",
+     "groundOnly": true,
+     "sub": [
+      {
+       "t": "a. A/P Disconnect",
+       "a": "PRESS & HOLD"
+      },
+      {
+       "t": "b. Elect Trim",
+       "a": "Adjust (should not move)"
+      },
+      {
+       "t": "c. A/P",
+       "a": "Engage"
+      },
+      {
+       "t": "d. A/P",
+       "a": "DISCONNECT SWITCH"
+      }
+     ]
+    },
+    {
+     "item": "TAXI ROUTE & DIAGRAM",
+     "action": "REVIEW",
+     "id": "before_taxi.7",
+     "groundOnly": true
+    },
+    {
+     "night": true,
+     "item": "TAXI LIGHT",
+     "action": "ON",
+     "id": "before_taxi.8",
+     "groundOnly": true
+    },
+    {
+     "item": "PARKING BRAKE",
+     "action": "OFF",
+     "id": "before_taxi.9",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "taxi",
+   "label": "TAXI",
+   "ground": true,
+   "items": [
+    {
+     "item": "BRAKES",
+     "action": "CHECK",
+     "id": "taxi.1",
+     "groundOnly": true
+    },
+    {
+     "item": "HSI & TURN COORDNATOR",
+     "action": "CHECK IN TURN",
+     "id": "taxi.2",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "runup_position_a_c_into_wind_if_possible",
+   "label": "RUNUP (Position a/c into wind if possible)",
+   "ground": true,
+   "items": [
+    {
+     "item": "PARKING BRAKE",
+     "action": "SET & HOLD TOE BRAKES",
+     "id": "runup_position_a_c_into_wind_if_possible.1",
+     "groundOnly": true
+    },
+    {
+     "item": "REAR DOOR",
+     "action": "CHECK CLOSED & LOCKED",
+     "id": "runup_position_a_c_into_wind_if_possible.2",
+     "groundOnly": true,
+     "notes": [
+      {
+       "k": "",
+       "t": "Check Inside Handle Flush with Door"
+      }
+     ]
+    },
+    {
+     "item": "FRONT CANOPY",
+     "action": "CLOSED AND LOCKED",
+     "id": "runup_position_a_c_into_wind_if_possible.3",
+     "groundOnly": true
+    },
+    {
+     "item": "DOOR OPEN ANNUNCIATOR",
+     "action": "CHECK OFF",
+     "id": "runup_position_a_c_into_wind_if_possible.4",
+     "groundOnly": true
+    },
+    {
+     "item": "FUEL SELECTOR",
+     "action": "FULLEST TANK",
+     "id": "runup_position_a_c_into_wind_if_possible.5",
+     "groundOnly": true
+    },
+    {
+     "item": "FLIGHT CONTROLS",
+     "action": "CHECK FREE",
+     "id": "runup_position_a_c_into_wind_if_possible.6",
+     "groundOnly": true
+    },
+    {
+     "item": "ENGINE INSTRUMENTS",
+     "action": "IN GREEN SECTOR",
+     "id": "runup_position_a_c_into_wind_if_possible.7",
+     "groundOnly": true
+    },
+    {
+     "item": "CIRCUIT BREAKER",
+     "action": "CHECK IN",
+     "id": "runup_position_a_c_into_wind_if_possible.8",
+     "groundOnly": true
+    },
+    {
+     "item": "FUEL PRESSURE",
+     "action": "CHECK",
+     "id": "runup_position_a_c_into_wind_if_possible.9",
+     "groundOnly": true
+    },
+    {
+     "item": "ELECTRIC FUEL PUMP",
+     "action": "ON",
+     "id": "runup_position_a_c_into_wind_if_possible.10",
+     "groundOnly": true,
+     "notes": [
+      {
+       "k": "NOTE",
+       "t": "Do not exceed 1500 rpm until oil temp is ≥ 100°F"
+      }
+     ]
+    },
+    {
+     "item": "MIXTURE",
+     "action": "RICH",
+     "id": "runup_position_a_c_into_wind_if_possible.11",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "2000 RPM",
+     "id": "runup_position_a_c_into_wind_if_possible.12",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "LEAN FOR MAX RPM",
+     "id": "runup_position_a_c_into_wind_if_possible.13",
+     "groundOnly": true,
+     "notes": [
+      {
+       "k": "NOTE",
+       "t": "Lean until slight engine roughness then back in until smooth, should be at max RPM"
+      }
+     ]
+    },
+    {
+     "item": "MAGNETO CHECK",
+     "action": "L-BOTH-R-BOTH",
+     "id": "runup_position_a_c_into_wind_if_possible.14",
+     "groundOnly": true,
+     "sub": [
+      {
+       "t": "Max RPM drop",
+       "a": "175 RPM"
+      },
+      {
+       "t": "Max difference",
+       "a": "50 RPM"
+      }
+     ],
+     "notes": [
+      {
+       "k": "NOTE",
+       "t": "To clear minor spark plug fouling, ignition BOTH, confirm oil temp ≥ 100°F; throttle 2400 rpm (or full); lean mixture to peak RPM and hold up to 30 secs; then return to line 14."
+      }
+     ]
+    },
+    {
+     "item": "PROP LEVER",
+     "action": "CYCLE, 3X",
+     "id": "runup_position_a_c_into_wind_if_possible.15",
+     "groundOnly": true,
+     "notes": [
+      {
+       "k": "CAUTION",
+       "t": "Cycle prop by slowly pulling back prop lever until first drop in RPM, then return to PROP FULL FWD. Never exceed 500 RPM in prop cycle"
+      }
+     ]
+    },
+    {
+     "item": "THROTTLE",
+     "action": "IDLE, Check Engine doesn't quit",
+     "id": "runup_position_a_c_into_wind_if_possible.16",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "1000 RPM",
+     "id": "runup_position_a_c_into_wind_if_possible.17",
+     "groundOnly": true
+    },
+    {
+     "item": "ALTERNATE AIR",
+     "action": "CHECK CLOSED",
+     "id": "runup_position_a_c_into_wind_if_possible.18",
+     "groundOnly": true
+    },
+    {
+     "item": "TAKEOFF & DEPARTURE BRIEF",
+     "action": "ACCOMPLISH",
+     "id": "runup_position_a_c_into_wind_if_possible.19",
+     "groundOnly": true
+    },
+    {
+     "item": "PARKING BRAKE",
+     "action": "RELEASE",
+     "id": "runup_position_a_c_into_wind_if_possible.20",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "before_takeoff",
+   "label": "BEFORE TAKEOFF",
+   "ground": true,
+   "items": [
+    {
+     "item": "TRIM",
+     "action": "NEUTRAL",
+     "id": "before_takeoff.1",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "RICH, IF < 5000' DA",
+     "id": "before_takeoff.2",
+     "groundOnly": true
+    },
+    {
+     "item": "PROP",
+     "action": "FULL FWD",
+     "id": "before_takeoff.3",
+     "groundOnly": true
+    },
+    {
+     "item": "FLAPS",
+     "action": "T/O",
+     "id": "before_takeoff.4",
+     "groundOnly": true
+    },
+    {
+     "item": "ELECTRIC FUEL PUMP",
+     "action": "CHECK ON",
+     "id": "before_takeoff.5",
+     "groundOnly": true
+    },
+    {
+     "item": "LANDING LIGHT",
+     "action": "ON, when cleared for takeoff",
+     "id": "before_takeoff.6",
+     "groundOnly": true
+    }
+   ],
+   "notes": [
+    {
+     "k": "NOTE",
+     "t": "Hi DA, after full-stop-taxi-back, lean mixture for takeoff at full throttle."
+    }
+   ]
+  },
+  {
+   "id": "climb_no_earlier_than_400_agl",
+   "label": "CLIMB (NO EARLIER THAN 400' AGL)",
+   "ground": false,
+   "items": [
+    {
+     "item": "AIRSPEED",
+     "action": "75 KIAS",
+     "id": "climb_no_earlier_than_400_agl.1"
+    },
+    {
+     "item": "THROTTLE",
+     "action": "FULL",
+     "id": "climb_no_earlier_than_400_agl.2"
+    },
+    {
+     "item": "FLAPS",
+     "action": "UP",
+     "id": "climb_no_earlier_than_400_agl.3"
+    },
+    {
+     "item": "ELECTRIC FUEL PUMP",
+     "action": "OFF (ON if HI DA)",
+     "id": "climb_no_earlier_than_400_agl.4"
+    },
+    {
+     "item": "LANDING LIGHT",
+     "action": "OFF",
+     "id": "climb_no_earlier_than_400_agl.5"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "climb_above_pattern_altitude",
+   "label": "CLIMB (ABOVE PATTERN ALTITUDE)",
+   "ground": false,
+   "items": [
+    {
+     "item": "PROP LEVER",
+     "action": "2400 RPM",
+     "id": "climb_above_pattern_altitude.1"
+    },
+    {
+     "item": "MIXTURE",
+     "action": "LEAN FOR MAX POWER, Note EGT",
+     "id": "climb_above_pattern_altitude.2",
+     "notes": [
+      {
+       "k": "NOTE",
+       "t": "Lean until slight roughness then back in to smooth. As aircraft climbs, continue to lean to maintain EGT as necessary"
+      }
+     ]
+    },
+    {
+     "item": "CHT/OIL TEMP",
+     "action": "CHT < 420°, OIL < 215°",
+     "id": "climb_above_pattern_altitude.3",
+     "notes": [
+      {
+       "k": "WARNING",
+       "t": "IF CHT or OIL TEMP get HOT, then enrichen mixture & lower nose to climb at a faster speed, or level off, accelerate and decrease power."
+      }
+     ]
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "cruise_level_off",
+   "label": "CRUISE / LEVEL-OFF",
+   "ground": false,
+   "items": [
+    {
+     "item": "THROTTLE",
+     "action": "AS REQ, per AFM Cruise Chart",
+     "id": "cruise_level_off.1"
+    },
+    {
+     "item": "PROP LEVER",
+     "action": "AS REQ, per AFM Cruise Chart",
+     "id": "cruise_level_off.2"
+    },
+    {
+     "item": "ENGINE GAUGES",
+     "action": "CHECK",
+     "id": "cruise_level_off.3"
+    },
+    {
+     "item": "FUEL PUMP",
+     "action": "ON if Fuel Press Low",
+     "id": "cruise_level_off.4"
+    },
+    {
+     "item": "CHT/OIL TEMP",
+     "action": "CHT < 400°, OIL < 200°",
+     "id": "cruise_level_off.5"
+    },
+    {
+     "item": "FUEL QUANTITY",
+     "action": "CONFIRM",
+     "id": "cruise_level_off.6"
+    },
+    {
+     "item": "MIXTURE",
+     "action": "LEAN (Fuel Flow per Cruise Chart)",
+     "id": "cruise_level_off.7"
+    }
+   ],
+   "notes": [
+    {
+     "k": "NOTE",
+     "t": "Establish steady-state cruise flight prior to leaning for cruise. To properly lean, bring the mixture back slowly until engine rough, then back in until smooth."
+    },
+    {
+     "k": "CAUTION",
+     "t": "Operation at high altitudes with the electric fuel pump OFF may cause vapor bubbles, resulting in intermittent low fuel pressure indications, sometimes followed by high fuel flow indications."
+    },
+    {
+     "k": "NOTE",
+     "t": "While switching from one tank to the other, the electric fuel pump should be switched ON. Max difference 8 Gal between fuel tanks."
+    }
+   ]
+  },
+  {
+   "id": "before_maneuvering",
+   "label": "BEFORE MANEUVERING",
+   "ground": false,
+   "items": [
+    {
+     "item": "AREA, TRAFFIC & OBSTACLES",
+     "action": "IDENTIFY",
+     "id": "before_maneuvering.1"
+    },
+    {
+     "item": "EMERG LANDING SPOT & LDG DIRECTION",
+     "action": "IDENTIFY",
+     "id": "before_maneuvering.2"
+    },
+    {
+     "item": "CLEARING TURNS",
+     "action": "PERFORM",
+     "id": "before_maneuvering.3"
+    },
+    {
+     "item": "FUEL PUMP",
+     "action": "ON",
+     "id": "before_maneuvering.4"
+    },
+    {
+     "item": "MIXTURE",
+     "action": "ENRICHEN AS NECESSARY",
+     "id": "before_maneuvering.5"
+    }
+   ],
+   "notes": [
+    {
+     "k": "CAUTION",
+     "t": "Verify fuel pump ON and before any low throttle operation."
+    }
+   ]
+  },
+  {
+   "id": "descent_approach",
+   "label": "DESCENT/APPROACH",
+   "ground": false,
+   "items": [
+    {
+     "item": "ATIS/WX",
+     "action": "OBTAIN",
+     "id": "descent_approach.1"
+    },
+    {
+     "item": "AVIONICS & NAV EQUIPMENT",
+     "action": "SET",
+     "id": "descent_approach.2"
+    },
+    {
+     "item": "ALTIMETER",
+     "action": "SET",
+     "id": "descent_approach.3"
+    },
+    {
+     "item": "APPROACH BRIEFING",
+     "action": "PERFORM",
+     "id": "descent_approach.4"
+    },
+    {
+     "item": "SAFETY BELTS",
+     "action": "FASTENED",
+     "id": "descent_approach.5"
+    },
+    {
+     "night": true,
+     "item": "TAXI LIGHT",
+     "action": "ON",
+     "id": "descent_approach.6"
+    },
+    {
+     "item": "LANDING LIGHT",
+     "action": "ON",
+     "id": "descent_approach.7"
+    },
+    {
+     "item": "MIXTURE",
+     "action": "ENRICHEN INCREMENTALLY",
+     "id": "descent_approach.8",
+     "notes": [
+      {
+       "k": "NOTE",
+       "t": "Descending from high density altitudes, the mixture may need to be enriched incrementally to prevent engine roughness."
+      }
+     ]
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "before_landing",
+   "label": "BEFORE LANDING",
+   "ground": false,
+   "items": [
+    {
+     "item": "FUEL PUMP",
+     "action": "ON",
+     "id": "before_landing.1"
+    },
+    {
+     "item": "FUEL SELECTOR",
+     "action": "FULLEST TANK",
+     "id": "before_landing.2"
+    },
+    {
+     "item": "MIXTURE",
+     "action": "FULL RICH",
+     "id": "before_landing.3"
+    },
+    {
+     "item": "PROP",
+     "action": "FULL FORWARD",
+     "id": "before_landing.4"
+    },
+    {
+     "item": "AIRSPEED/FLAPS",
+     "action": "CONFIRM/STABILIZED",
+     "id": "before_landing.5"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "go_around",
+   "label": "GO-AROUND",
+   "ground": false,
+   "items": [
+    {
+     "item": "THROTTLE",
+     "action": "FULL",
+     "id": "go_around.1"
+    },
+    {
+     "item": "AIRSPEED",
+     "action": "66 KIAS",
+     "id": "go_around.2"
+    },
+    {
+     "item": "FLAPS",
+     "action": "T/O",
+     "id": "go_around.3",
+     "notes": [
+      {
+       "k": "NOTE",
+       "t": "Apply full throttle and adjust pitch attitude to arrest the descent prior to retracting the flaps from LDG to T/O."
+      }
+     ]
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "after_landing",
+   "label": "AFTER LANDING",
+   "ground": true,
+   "items": [
+    {
+     "item": "LANDING LIGHT",
+     "action": "OFF",
+     "id": "after_landing.1",
+     "groundOnly": true
+    },
+    {
+     "night": true,
+     "item": "TAXI LIGHT",
+     "action": "ON",
+     "id": "after_landing.2",
+     "groundOnly": true
+    },
+    {
+     "item": "FUEL PUMP",
+     "action": "OFF",
+     "id": "after_landing.3",
+     "groundOnly": true
+    },
+    {
+     "item": "PITOT HEAT",
+     "action": "OFF",
+     "id": "after_landing.4",
+     "groundOnly": true
+    },
+    {
+     "item": "FLAPS",
+     "action": "UP",
+     "id": "after_landing.5",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "LEAN FOR TAXI",
+     "id": "after_landing.6",
+     "groundOnly": true
+    },
+    {
+     "item": "TRIM",
+     "action": "SET FOR T/O",
+     "id": "after_landing.7",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "engine_shutdown",
+   "label": "ENGINE SHUTDOWN",
+   "ground": true,
+   "items": [
+    {
+     "item": "AVIONICS MASTER SWITCH",
+     "action": "OFF",
+     "id": "engine_shutdown.1",
+     "groundOnly": true
+    },
+    {
+     "item": "THROTTLE",
+     "action": "1200 RPM",
+     "id": "engine_shutdown.2",
+     "groundOnly": true
+    },
+    {
+     "item": "MIXTURE",
+     "action": "CUTOFF",
+     "id": "engine_shutdown.3",
+     "groundOnly": true
+    },
+    {
+     "item": "TAXI, POSITION, MAP & INST LIGHTS",
+     "action": "OFF",
+     "id": "engine_shutdown.4",
+     "groundOnly": true
+    },
+    {
+     "item": "STROBES",
+     "action": "LEAVE ON",
+     "id": "engine_shutdown.5",
+     "groundOnly": true
+    },
+    {
+     "item": "IGNITION SWITCH",
+     "action": "OFF, REMOVE KEY",
+     "id": "engine_shutdown.6",
+     "groundOnly": true
+    },
+    {
+     "item": "HOBBS/TACH TIME",
+     "action": "RECORD",
+     "id": "engine_shutdown.7",
+     "groundOnly": true
+    },
+    {
+     "item": "GEN/BAT MASTER SWITCH",
+     "action": "OFF",
+     "id": "engine_shutdown.8",
+     "groundOnly": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "postflight_inspection",
+   "label": "POSTFLIGHT INSPECTION",
+   "ground": true,
+   "items": [
+    {
+     "item": "AIRCRAFT",
+     "action": "ROLL TO INSPECT TIRES AND PARK",
+     "id": "postflight_inspection.1",
+     "groundOnly": true
+    },
+    {
+     "item": "FLIGHT CONTROL LOCK",
+     "action": "INSTALL",
+     "id": "postflight_inspection.2",
+     "groundOnly": true
+    },
+    {
+     "item": "TIE-DOWNS",
+     "action": "INSTALL",
+     "id": "postflight_inspection.3",
+     "groundOnly": true
+    },
+    {
+     "item": "SAFETY BELTS",
+     "action": "FASTEN",
+     "id": "postflight_inspection.4",
+     "groundOnly": true
+    },
+    {
+     "item": "BINDER & FSP",
+     "action": "NOTE HOBBS, TACH & SQWKS",
+     "id": "postflight_inspection.5",
+     "groundOnly": true
+    },
+    {
+     "item": "PERSONAL ITEMS",
+     "action": "ACCOUNTED FOR & REMOVED",
+     "id": "postflight_inspection.6",
+     "groundOnly": true
+    },
+    {
+     "item": "360° WALKAROUND",
+     "action": "INSPECT FOR DAMAGE",
+     "id": "postflight_inspection.7",
+     "groundOnly": true
+    }
+   ],
+   "notes": [
+    {
+     "k": "NOTE",
+     "t": "Strobe switch is left on even at the end of the checklist so a PIC recognizes that the BAT MASTER was left on."
+    }
+   ]
+  }
+ ],
+ "emergency": {
+  "immediate": [
+   "runway_malf",
+   "ef_inflight",
+   "fire_start",
+   "fire_flight",
+   "elec_fire",
+   "fuel_flow_loss",
+   "spin"
+  ],
+  "procedures": [
+   {
+    "id": "fire_start",
+    "title": "ENGINE FIRE DURING START",
+    "group": "Fire & Smoke",
+    "steps": [
+     {
+      "t": "step",
+      "item": "STARTER",
+      "action": "CRANK"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "IDLE/CUTOFF"
+     },
+     {
+      "t": "step",
+      "item": "THROTTLE",
+      "action": "FULL OPEN"
+     },
+     {
+      "t": "step",
+      "item": "FUEL PUMP",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "FUEL SELECTOR",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "AIRCRAFT",
+      "action": "EVACUATE"
+     }
+    ],
+    "ia": {
+     "title": "ENGINE FIRE DURING START",
+     "items": [
+      {
+       "item": "STARTER",
+       "action": "CRANK"
+      },
+      {
+       "item": "MIXTURE",
+       "action": "IDLE/CUTOFF"
+      },
+      {
+       "item": "THROTTLE",
+       "action": "FULL OPEN"
+      }
+     ]
+    }
+   },
+   {
+    "id": "fire_flight",
+    "title": "ENGINE FIRE – IN FLIGHT",
+    "group": "Fire & Smoke",
+    "steps": [
+     {
+      "t": "step",
+      "item": "CABIN HEAT",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "FUEL SELECTOR",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "THROTTLE",
+      "action": "MAX PWR"
+     },
+     {
+      "t": "step",
+      "item": "FUEL PUMP",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "BAT MASTER SWITCH",
+      "action": "ON"
+     },
+     {
+      "t": "note",
+      "k": "NOTE",
+      "text": "If fire remains, EMERG DESCENT"
+     },
+     {
+      "t": "note",
+      "k": "NOTE",
+      "text": "REF: EMERGENCY LANDING CHECKLIST"
+     }
+    ],
+    "ia": {
+     "title": "ENGINE FIRE IN FLIGHT",
+     "items": [
+      {
+       "item": "CABIN HEAT",
+       "action": "OFF"
+      },
+      {
+       "item": "FUEL SELECTOR",
+       "action": "OFF"
+      },
+      {
+       "item": "THROTTLE",
+       "action": "MAX PWR"
+      }
+     ]
+    }
+   },
+   {
+    "id": "elec_fire",
+    "title": "ELECTRICAL FIRE/SMOKE",
+    "group": "Fire & Smoke",
+    "steps": [
+     {
+      "t": "step",
+      "item": "EMERGENCY SWITCH",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "MASTER SWITCH (ALT/BAT)",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "CABIN HEAT",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "EMERG WINDOW",
+      "action": "OPEN"
+     },
+     {
+      "t": "step",
+      "item": "Use Standby Instruments"
+     },
+     {
+      "t": "step",
+      "item": "Land at nearest suitable airport",
+      "action": "ASAP"
+     },
+     {
+      "t": "cond",
+      "text": "*If electrical is needed;"
+     },
+     {
+      "t": "step",
+      "item": "BAT MASTER",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "ESS BUSS",
+      "action": "ON"
+     },
+     {
+      "t": "cond",
+      "text": "*If smoke or fumes decrease:"
+     },
+     {
+      "t": "step",
+      "item": "Land at nearest suitable airport",
+      "action": "ASAP"
+     },
+     {
+      "t": "cond",
+      "text": "*If smoke of fumes persist"
+     },
+     {
+      "t": "step",
+      "item": "ALT MASTER",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "ESS BUSS",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "BATT and ESS TIE CB",
+      "action": "PULL"
+     },
+     {
+      "t": "step",
+      "item": "STANDBY INSTRUMENTS",
+      "action": "USE"
+     },
+     {
+      "t": "step",
+      "item": "LAND AT NRST AIRFIELD",
+      "action": "ASAP"
+     }
+    ],
+    "ia": {
+     "title": "ELECTRICAL FIRE/SMOKE",
+     "items": [
+      {
+       "item": "MASTER SWITCH",
+       "action": "OFF"
+      },
+      {
+       "item": "CABIN HEAT",
+       "action": "OFF"
+      }
+     ]
+    }
+   },
+   {
+    "id": "runway_malf",
+    "title": "ENGINE MALFUNCTION – SUFFICIENT RUNWAY REMAINING",
+    "group": "Engine Failure",
+    "steps": [
+     {
+      "t": "step",
+      "item": "THROTTLE",
+      "action": "IDLE"
+     },
+     {
+      "t": "step",
+      "item": "BRAKES",
+      "action": "AS REQUIRED"
+     },
+     {
+      "t": "cond",
+      "text": "*If sufficient time remaining:"
+     },
+     {
+      "t": "step",
+      "item": "FUEL SELECTOR",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "IDLE/CUTOFF"
+     },
+     {
+      "t": "step",
+      "item": "IGNITION SWITCH",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "MASTER SWITCH",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "EMERGENCY EGRESS",
+      "action": "AS REQ'D"
+     }
+    ],
+    "ia": {
+     "title": "ABORT",
+     "items": [
+      {
+       "item": "THROTTLE",
+       "action": "IDLE"
+      },
+      {
+       "item": "BRAKES",
+       "action": "AS REQUIRED"
+      }
+     ]
+    }
+   },
+   {
+    "id": "ef_inflight",
+    "title": "ENGINE FAILURE INFLIGHT",
+    "group": "Engine Failure",
+    "steps": [
+     {
+      "t": "step",
+      "item": "AIRSPEED",
+      "action": "73 KIAS"
+     },
+     {
+      "t": "step",
+      "item": "LANDING SPOT",
+      "action": "IDENTIFY"
+     },
+     {
+      "t": "note",
+      "k": "WARNING",
+      "text": "Do not attempt to turn back to the departure runway without sufficient altitude. The safest option for a forced landing shortly after takeoff is generally to land straight ahead, or small turns as required to avoid obstacles and hazards."
+     },
+     {
+      "t": "step",
+      "item": "FUEL PUMP",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "FUEL SELECTOR",
+      "action": "CHECK/SWITCH"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "FULL RICH (lean > 5000ft)"
+     },
+     {
+      "t": "step",
+      "item": "ALTERNATE AIR",
+      "action": "OPEN"
+     },
+     {
+      "t": "step",
+      "item": "IGNITION SWITCH",
+      "action": "CHECK BOTH"
+     },
+     {
+      "t": "step",
+      "item": "THROTTLE",
+      "action": "MAX PWR"
+     },
+     {
+      "t": "step",
+      "item": "PROP",
+      "action": "FULL FWD"
+     },
+     {
+      "t": "cond",
+      "text": "*If power restored, land ASAP"
+     },
+     {
+      "t": "cond",
+      "text": "*If power not restored;"
+     },
+     {
+      "t": "step",
+      "item": "ENGINE FAIL SECURE",
+      "action": "COMPLETE"
+     }
+    ],
+    "ia": {
+     "title": "ENGINE FAILURE IN FLIGHT",
+     "items": [
+      {
+       "item": "AIRSPEED",
+       "action": "73 KIAS"
+      },
+      {
+       "item": "BEST LANDING SPOT",
+       "action": "IDENTIFY"
+      },
+      {
+       "item": "FUEL PUMP",
+       "action": "ON"
+      },
+      {
+       "item": "FUEL SELECTOR",
+       "action": "CHECK/SWITCH"
+      },
+      {
+       "item": "MIXTURE",
+       "action": "FULL FWD"
+      },
+      {
+       "item": "ALTERNATE AIR",
+       "action": "OPEN"
+      },
+      {
+       "item": "IGNITION SWITCH",
+       "action": "BOTH"
+      }
+     ]
+    }
+   },
+   {
+    "id": "ef_secure",
+    "title": "ENGINE FAILURE SECURE",
+    "group": "Engine Failure",
+    "steps": [
+     {
+      "t": "step",
+      "item": "DECLARE EMERGENCY",
+      "action": "121.5"
+     },
+     {
+      "t": "step",
+      "item": "TRANSPONDER",
+      "action": "SQUAK 7700"
+     },
+     {
+      "t": "step",
+      "item": "IGNITION",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "FUEL PUMP",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "IDLE/CUTOFF"
+     },
+     {
+      "t": "step",
+      "item": "PROP",
+      "action": "FULL AFT"
+     },
+     {
+      "t": "step",
+      "item": "FUEL SELECTOR",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "FLAPS(LANDING ASSURED)",
+      "action": "SET"
+     },
+     {
+      "t": "step",
+      "item": "BAT MASTER",
+      "action": "OFF"
+     },
+     {
+      "t": "cond",
+      "text": "*Off Airport Landing:"
+     },
+     {
+      "t": "step",
+      "item": "SEATBELTS",
+      "action": "TIGHTEN"
+     },
+     {
+      "t": "step",
+      "item": "CANOPY",
+      "action": "UNLATCH"
+     },
+     {
+      "t": "step",
+      "item": "TOUCHDOWN",
+      "action": "SLOW AS POSSIBLE"
+     }
+    ]
+   },
+   {
+    "id": "restart",
+    "title": "RESTARTING ENGINE",
+    "group": "Engine Failure",
+    "steps": [
+     {
+      "t": "step",
+      "item": "AIRSPEED",
+      "action": "80 KIAS"
+     },
+     {
+      "t": "step",
+      "item": "FULL TANK SELECTOR",
+      "action": "Fullest Tank"
+     },
+     {
+      "t": "step",
+      "item": "IGNITION",
+      "action": "CHECK BOTH"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "Appropriate Position"
+     },
+     {
+      "t": "step",
+      "item": "ELEC FUEL PUMP",
+      "action": "CHECK ON"
+     },
+     {
+      "t": "step",
+      "item": "ALTERNATE AIR",
+      "action": "OPEN"
+     },
+     {
+      "t": "cond",
+      "text": "*If engine does not start:"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "LEAN"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "push fwd slowly until start"
+     }
+    ]
+   },
+   {
+    "id": "gliding",
+    "title": "GLIDING",
+    "group": "Engine Failure",
+    "steps": [
+     {
+      "t": "step",
+      "item": "FLAPS",
+      "action": "UP"
+     },
+     {
+      "t": "step",
+      "item": "AIRSPEED",
+      "sub": [
+       {
+        "t": "76 KIAS",
+        "a": "2646 lb"
+       },
+       {
+        "t": "73 KIAS",
+        "a": "2535 lb"
+       },
+       {
+        "t": "68 KIAS",
+        "a": "2205 lb"
+       }
+      ]
+     },
+     {
+      "t": "note",
+      "k": "NOTE",
+      "text": "The glide ratio is 8.8: i.e. for every 1000 ft of altitude loss the maximum distance traveled in still air is 1.45NM. During this the propeller will windmill."
+     },
+     {
+      "t": "text",
+      "text": "With a stationary propeller the glide ratio is 10.3, 1.7 NM per 1000' of altitude loss."
+     }
+    ]
+   },
+   {
+    "id": "oil_press",
+    "title": "LOSS OF OIL PRESSURE",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "OIL TEMP/CHT",
+      "action": "CHECK"
+     },
+     {
+      "t": "cond",
+      "text": "*If Temps Normal, continue to monitor"
+     },
+     {
+      "t": "cond",
+      "text": "*If temps are rising:"
+     },
+     {
+      "t": "step",
+      "item": "ENGINE POWER",
+      "action": "REDUCE to min a/r"
+     },
+     {
+      "t": "step",
+      "item": "LAND",
+      "action": "ASAP"
+     },
+     {
+      "t": "cond",
+      "text": "*If engine is running rough/smoking:"
+     },
+     {
+      "t": "step",
+      "item": "ENGINE",
+      "action": "SHUT DOWN"
+     },
+     {
+      "t": "step",
+      "item": "EMERGENCY LANDING",
+      "action": "COMPLETE"
+     }
+    ]
+   },
+   {
+    "id": "high_rpm",
+    "title": "HIGH RPM",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "FRICTION ADJUSTER",
+      "action": "CHECK"
+     },
+     {
+      "t": "step",
+      "item": "THROTTLE",
+      "action": "REDUCE"
+     },
+     {
+      "t": "step",
+      "item": "OIL PRESS",
+      "action": "CHECK"
+     }
+    ]
+   },
+   {
+    "id": "fuel_flow_loss",
+    "title": "LOSS OF FUEL FLOW",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "FUEL PUMP",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "FUEL SELECTOR",
+      "action": "SWITCH TANKS"
+     }
+    ],
+    "ia": {
+     "title": "FUEL PRESSURE/FLOW LOSS",
+     "items": [
+      {
+       "item": "FUEL PUMP",
+       "action": "ON"
+      }
+     ]
+    }
+   },
+   {
+    "id": "high_fuel_flow",
+    "title": "HIGH FUEL FLOW",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "FUEL PRESSURE/G1000 MSGs",
+      "action": "Check"
+     },
+     {
+      "t": "cond",
+      "text": "- If FUEL PRESS LO - Low Fuel Press Checklist & Land at nearest airport"
+     },
+     {
+      "t": "cond",
+      "text": "- If Fuel Press Green, or no LO message – defective flow indicator, can be ignored"
+     }
+    ]
+   },
+   {
+    "id": "low_fuel_press",
+    "title": "LOW FUEL PRESSURE",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "FUEL PUMP",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "FUEL FLOW",
+      "action": "CHECK"
+     },
+     {
+      "t": "cond",
+      "text": "*High flow: Possible leak, land ASAP"
+     },
+     {
+      "t": "cond",
+      "text": "*Normal Flow: Defective press indication"
+     }
+    ]
+   },
+   {
+    "id": "high_oil_temp",
+    "title": "HIGH OIL TEMPERATURE",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "EGT/CHT",
+      "action": "CHECK"
+     },
+     {
+      "t": "cond",
+      "text": "*If both Temps Normal, continue to monitor, suspect bad indication"
+     },
+     {
+      "t": "cond",
+      "text": "*If temps are rising:"
+     },
+     {
+      "t": "step",
+      "item": "OIL PRESSURE",
+      "action": "CHECK"
+     },
+     {
+      "t": "cond",
+      "text": "*If LOW OIL PRESSURE, Ref LOSS OF OIL PRESS checklist"
+     },
+     {
+      "t": "cond",
+      "text": "*If OIL PRESSURE Green:"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "Enrich"
+     },
+     {
+      "t": "step",
+      "item": "THROTTLE",
+      "action": "Reduce"
+     },
+     {
+      "t": "cond",
+      "text": "*If no improvement:"
+     },
+     {
+      "t": "step",
+      "item": "LAND",
+      "action": "Nearest Suitable"
+     }
+    ]
+   },
+   {
+    "id": "high_cht",
+    "title": "HIGH CHT",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "Enrichen"
+     },
+     {
+      "t": "step",
+      "item": "OIL TEMP/OIL PRESSURE",
+      "action": "CHECK"
+     },
+     {
+      "t": "cond",
+      "text": "*If Oil pressure Lo, Ref LOSS OF OIL PRESS"
+     },
+     {
+      "t": "cond",
+      "text": "*If Oil temp high, Ref HIGH OIL TEMP"
+     },
+     {
+      "t": "step",
+      "item": "THROTTLE",
+      "action": "Reduce"
+     },
+     {
+      "t": "cond",
+      "text": "*If no improvement:"
+     },
+     {
+      "t": "step",
+      "item": "LAND",
+      "action": "Nearest Suitable"
+     }
+    ]
+   },
+   {
+    "id": "mixture_fail",
+    "title": "MIXTURE CONTROL FAILURE",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "NEAREST AIFIELD",
+      "action": "NAVIGATE TO"
+     },
+     {
+      "t": "note",
+      "k": "NOTE",
+      "text": "During descent, test various power settings to assess available power"
+     },
+     {
+      "t": "cond",
+      "text": "*After Landing:"
+     },
+     {
+      "t": "step",
+      "item": "SHUTDOWN CHECKLIST",
+      "action": "COMPLETE"
+     }
+    ]
+   },
+   {
+    "id": "throttle_fail",
+    "title": "THROTTLE CONTROL FAILURE",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "cond",
+      "text": "*If sufficient power available:"
+     },
+     {
+      "t": "step",
+      "item": "NEAREST AIFIELD",
+      "action": "NAVIGATE TO"
+     },
+     {
+      "t": "step",
+      "item": "POWER",
+      "action": "CONTROL WITH PROP LEVER"
+     },
+     {
+      "t": "step",
+      "item": "PERFORM LANDING W/ ENGINE OFF"
+     },
+     {
+      "t": "note",
+      "k": "NOTE",
+      "text": "It may be possible to control power with mixture lever or using 1 magneto"
+     },
+     {
+      "t": "cond",
+      "text": "*If power is insufficient, perform EMERG landing"
+     }
+    ]
+   },
+   {
+    "id": "prop_fail",
+    "title": "PROP CONTROL FAILURE",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "NEAREST AIFIELD",
+      "action": "NAVIGATE TO"
+     },
+     {
+      "t": "step",
+      "item": "POWER",
+      "action": "CNTRL W/ THROTTLE"
+     },
+     {
+      "t": "step",
+      "item": "PERFORM NORMAL LANDING"
+     },
+     {
+      "t": "cond",
+      "text": "*If power insufficient, EMERG landing"
+     }
+    ]
+   },
+   {
+    "id": "starter_malf",
+    "title": "STARTER MALFUNCTION",
+    "group": "Engine & Fuel",
+    "steps": [
+     {
+      "t": "step",
+      "item": "THROTTLE",
+      "action": "IDLE"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "IDLE/CUTOFF"
+     },
+     {
+      "t": "step",
+      "item": "IGNITION",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "MASTER SWITCH",
+      "action": "OFF"
+     }
+    ]
+   },
+   {
+    "id": "low_voltage",
+    "title": "LOW VOLTAGE/ALTERNATOR FAILURE",
+    "group": "Electrical & Avionics",
+    "steps": [
+     {
+      "t": "step",
+      "item": "RPM",
+      "action": "1200 OR GREATER"
+     },
+     {
+      "t": "step",
+      "item": "CIRCUIT BREAKERS",
+      "action": "CHECK IN"
+     },
+     {
+      "t": "step",
+      "item": "ALT MASTER",
+      "action": "OFF, then ON"
+     },
+     {
+      "t": "cond",
+      "text": "*If alternator does not reset:"
+     },
+     {
+      "t": "step",
+      "item": "ESSENTIAL BUSS",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "UNNECESSARY EQUIP",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "LAND",
+      "action": "WITHIN 30 MINS"
+     },
+     {
+      "t": "cond",
+      "text": "*If PFD info lost:"
+     },
+     {
+      "t": "step",
+      "item": "HORIZON EMERGENCY SWITCH",
+      "action": "ON"
+     }
+    ]
+   },
+   {
+    "id": "overvoltage",
+    "title": "OVERVOLTAGE",
+    "group": "Electrical & Avionics",
+    "steps": [
+     {
+      "t": "step",
+      "item": "ESSENTIAL BUSS",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "ALT MASTER",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "UNEEDED ELECTRICAL EQUIP",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "LAND",
+      "action": "Nearest Suitable Airfield"
+     }
+    ]
+   },
+   {
+    "id": "mfd_pfd",
+    "title": "MFD or PFD FAILURE",
+    "group": "Electrical & Avionics",
+    "steps": [
+     {
+      "t": "step",
+      "item": "DISPLAY BACKUP BUTTON",
+      "action": "PUSH"
+     }
+    ]
+   },
+   {
+    "id": "ahrs",
+    "title": "AHRS FAILURE",
+    "group": "Electrical & Avionics",
+    "steps": [
+     {
+      "t": "step",
+      "item": "STANDBY Attitude, Mag Compass",
+      "action": "USE"
+     },
+     {
+      "t": "step",
+      "item": "COURSE",
+      "action": "Set using digital window"
+     }
+    ]
+   },
+   {
+    "id": "adc",
+    "title": "ADC FAILURE",
+    "group": "Electrical & Avionics",
+    "steps": [
+     {
+      "t": "step",
+      "item": "STANDBY ASI/ALT",
+      "action": "USE"
+     },
+     {
+      "t": "step",
+      "item": "Land as soon as practical at suitable airfield"
+     }
+    ]
+   },
+   {
+    "id": "bad_displays",
+    "title": "ERRONEOUS OR LOSS OF ENGINE AND FUEL DISPLAYS",
+    "group": "Electrical & Avionics",
+    "steps": [
+     {
+      "t": "step",
+      "item": "Set power based off throttle lever position, engine noise, and speed"
+     },
+     {
+      "t": "step",
+      "item": "Monitor other indications to determine health of the engine"
+     },
+     {
+      "t": "step",
+      "item": "Use known power settings from AFM Table 5.3.2 for approximate fuel flow values"
+     },
+     {
+      "t": "step",
+      "item": "Use other system information, such as annunciator messages, ENGINE SYSTEM page, AUX-TRIP PLANNING page to safely complete the flight"
+     }
+    ]
+   },
+   {
+    "id": "ess_bus",
+    "title": "ESSENTIAL BUS ONLY EQUIPMENT",
+    "group": "Electrical & Avionics",
+    "steps": [
+     {
+      "t": "ref",
+      "text": "ADC (A/S, Alt, V/S, OAT, TAS)"
+     },
+     {
+      "t": "ref",
+      "text": "AHRS (Attitude, Heading)"
+     },
+     {
+      "t": "ref",
+      "text": "PFD (in composite mode)"
+     },
+     {
+      "t": "ref",
+      "text": "Pitot Heat"
+     },
+     {
+      "t": "ref",
+      "text": "Flaps"
+     },
+     {
+      "t": "ref",
+      "text": "Comm 1"
+     },
+     {
+      "t": "ref",
+      "text": "GPS/NAV 1"
+     },
+     {
+      "t": "ref",
+      "text": "Transponder"
+     },
+     {
+      "t": "ref",
+      "text": "Landing Light"
+     },
+     {
+      "t": "ref",
+      "text": "Instrument flood lights"
+     },
+     {
+      "t": "ref",
+      "text": "Engine instruments"
+     },
+     {
+      "t": "ref",
+      "text": "Starter"
+     }
+    ]
+   },
+   {
+    "id": "main_avionics_bus",
+    "title": "MAIN & AVIONICS BUS ONLY EQUIPMENT",
+    "group": "Electrical & Avionics",
+    "steps": [
+     {
+      "t": "ref",
+      "text": "Comm 2"
+     },
+     {
+      "t": "ref",
+      "text": "GPS/Nav 2"
+     },
+     {
+      "t": "ref",
+      "text": "MFD"
+     },
+     {
+      "t": "ref",
+      "text": "Electric fuel pump"
+     },
+     {
+      "t": "ref",
+      "text": "Instrument lights"
+     },
+     {
+      "t": "ref",
+      "text": "Strobe lights"
+     },
+     {
+      "t": "ref",
+      "text": "Position lights"
+     },
+     {
+      "t": "ref",
+      "text": "Taxi lights"
+     }
+    ]
+   },
+   {
+    "id": "spin",
+    "title": "SPIN RECOVERY",
+    "group": "Flight & Landing",
+    "steps": [
+     {
+      "t": "step",
+      "item": "THROTTLE",
+      "action": "IDLE"
+     },
+     {
+      "t": "step",
+      "item": "AILERON",
+      "action": "NEUTRAL"
+     },
+     {
+      "t": "step",
+      "item": "RUDDER",
+      "action": "FULL Opposite Spin rotation"
+     },
+     {
+      "t": "step",
+      "item": "ELEVATOR",
+      "action": "FULL FWD"
+     },
+     {
+      "t": "step",
+      "item": "FLAPS",
+      "action": "UP"
+     },
+     {
+      "t": "cond",
+      "text": "*When rotation stops:"
+     },
+     {
+      "t": "step",
+      "item": "RUDDER",
+      "action": "NEUTRAL"
+     },
+     {
+      "t": "step",
+      "item": "ELEVATOR",
+      "action": "pull carefully to lvl flight"
+     }
+    ],
+    "ia": {
+     "title": "SPIN RECOVERY",
+     "items": [
+      {
+       "item": "THROTTLE",
+       "action": "IDLE"
+      },
+      {
+       "item": "AILERON",
+       "action": "NEUTRAL"
+      },
+      {
+       "item": "RUDDER",
+       "action": "FULL OPPOSITE SPIN ROTATION"
+      },
+      {
+       "item": "ELEVATOR",
+       "action": "FULL FORWARD"
+      }
+     ]
+    }
+   },
+   {
+    "id": "tire",
+    "title": "LANDING WITH DEFECTIVE MAIN TIRE",
+    "group": "Flight & Landing",
+    "steps": [
+     {
+      "t": "step",
+      "item": "ATC",
+      "action": "ADVISE"
+     },
+     {
+      "t": "note",
+      "k": "NOTE",
+      "text": "Land on edge of runway correlating to intact tire (put drag in the middle)"
+     },
+     {
+      "t": "step",
+      "item": "LAND",
+      "action": "WING LOW ON INTACT TIRE"
+     },
+     {
+      "t": "step",
+      "item": "DIRECTIONAL CNTRL",
+      "action": "RUDDER/BRAKES"
+     }
+    ]
+   },
+   {
+    "id": "brakes",
+    "title": "LANDING WITH DEFECTIVE BRAKES",
+    "group": "Flight & Landing",
+    "steps": [
+     {
+      "t": "note",
+      "k": "NOTE",
+      "text": "If possible, land on grass strip to increase rolling resistance"
+     },
+     {
+      "t": "cond",
+      "text": "*If time remaining:"
+     },
+     {
+      "t": "step",
+      "item": "FUEL SELECTOR",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "MIXTURE",
+      "action": "IDLE/CUTOFF"
+     },
+     {
+      "t": "step",
+      "item": "IGNITION",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "MASTER",
+      "action": "OFF"
+     }
+    ]
+   },
+   {
+    "id": "icing",
+    "title": "ICING",
+    "group": "Flight & Landing",
+    "steps": [
+     {
+      "t": "step",
+      "item": "ICING AREA",
+      "action": "LEAVE IMMEDIATLY"
+     },
+     {
+      "t": "step",
+      "item": "PITOT HEAT",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "CABIN HEAT",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "DEFROST",
+      "action": "ON"
+     },
+     {
+      "t": "step",
+      "item": "RPM",
+      "action": "INCREASE TO PREVENT PROP ICE"
+     },
+     {
+      "t": "step",
+      "item": "ALTERNATE AIR",
+      "action": "OPEN"
+     },
+     {
+      "t": "step",
+      "item": "WINDOWS",
+      "action": "OPEN IF REQUIRED"
+     },
+     {
+      "t": "step",
+      "item": "ALTERNATE STATIC",
+      "action": "ON IF REQ'D"
+     },
+     {
+      "t": "step",
+      "item": "WINDOWS",
+      "action": "CLOSED IF ALT STATIC OPEN"
+     }
+    ]
+   },
+   {
+    "id": "co",
+    "title": "CARBON MONOXIDE CONTAMINATION",
+    "group": "Cabin",
+    "steps": [
+     {
+      "t": "step",
+      "item": "CABIN HEAT",
+      "action": "OFF"
+     },
+     {
+      "t": "step",
+      "item": "VENTILATION",
+      "action": "OPEN"
+     },
+     {
+      "t": "step",
+      "item": "WINDOWS/CANOPY",
+      "action": "OPEN"
+     }
+    ]
+   },
+   {
+    "id": "door",
+    "title": "DOOR WARING LIGHT ON",
+    "group": "Cabin",
+    "steps": [
+     {
+      "t": "step",
+      "item": "AIRSPEED",
+      "action": "REDUCE"
+     },
+     {
+      "t": "step",
+      "item": "CANOPY",
+      "action": "Check visually if closed"
+     },
+     {
+      "t": "step",
+      "item": "Rear pax door",
+      "action": "Check visually if closed"
+     },
+     {
+      "t": "cond",
+      "text": "Canopy or Rear Door Unlocked"
+     },
+     {
+      "t": "step",
+      "item": "AIRSPEED",
+      "action": "BELOW 140 KIAS"
+     },
+     {
+      "t": "step",
+      "item": "LAND",
+      "action": "Nearest Suitable"
+     },
+     {
+      "t": "note",
+      "k": "WARNING",
+      "text": "Do not try to lock the rear door in flight. The safety latch may disengage and the door opens. Usually this results in a separation of the door from the airplane."
+     }
+    ]
+   }
+  ]
+ },
+ "reference": {
+  "speeds": [
+   {
+    "group": "Takeoff and climb",
+    "label": "VR",
+    "value": "59 KIAS (Normal & Short Field)"
+   },
+   {
+    "group": "Takeoff and climb",
+    "label": "VX",
+    "value": "63 KIAS"
+   },
+   {
+    "group": "Takeoff and climb",
+    "label": "VY",
+    "value": "66 KIAS"
+   },
+   {
+    "group": "Takeoff and climb",
+    "label": "VG",
+    "value": "73 KIAS (Flaps Up)"
+   },
+   {
+    "group": "Takeoff and climb",
+    "label": "Cruise climb",
+    "value": "75 KIAS"
+   },
+   {
+    "group": "Takeoff and climb",
+    "label": "VA",
+    "value": "108 KIAS"
+   },
+   {
+    "group": "Landing",
+    "label": "Instrument approach",
+    "value": "85 KIAS"
+   },
+   {
+    "group": "Landing",
+    "label": "Final",
+    "value": "65 KIAS"
+   },
+   {
+    "group": "Landing",
+    "label": "Flaps VFE",
+    "value": "T/O 108 KIAS, LDG 91 KIAS"
+   }
+  ]
+ }
+}
