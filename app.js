@@ -160,11 +160,11 @@
   function renderHeader() {
     var p = curPhase();
     var title = ui.confirm ? 'Confirm reset' : (ST.phase === PICK || ST.phase === TAXI ? '' : (p ? p.label : ''));
-    var red = ST.prefs.theme === 'red';
+    var night = ST.prefs.theme === 'night';
     $('hdr').innerHTML =
       '<div class="hrow"><button class="em-btn" data-act="emerg">EMER-<br>GENCY</button>' +
       '<span class="hsp"></span>' +
-      '<button class="hbtn" data-act="red" aria-pressed="' + red + '">RED<br>LIGHT</button>' +
+      '<button class="hbtn" data-act="night" aria-pressed="' + night + '">NIGHT<br>MODE</button>' +
       '<button class="hbtn" data-act="phases">PHASES</button>' +
       '<button class="hbtn" data-act="settings">MENU</button></div>' +
       '<div class="ttl"><div class="n">' + esc(title) + '</div></div>';
@@ -278,7 +278,7 @@
       var P = ST.prefs;
       h += '<div class="sh"><span>MENU</span><button class="x" data-act="closeSheet">CLOSE</button></div>' +
         '<div class="setrow"><label>Seat side (mirrors controls)</label><div class="seg-row"><button class="chip" data-act="pref" data-k="side" data-v="left" aria-pressed="' + (P.side === 'left') + '">LEFT SEAT</button><button class="chip" data-act="pref" data-k="side" data-v="right" aria-pressed="' + (P.side === 'right') + '">RIGHT SEAT</button></div></div>' +
-        '<div class="setrow"><label>Display</label><div class="seg-row"><button class="chip" data-act="pref" data-k="theme" data-v="day" aria-pressed="' + (P.theme === 'day') + '">DAY</button><button class="chip" data-act="pref" data-k="theme" data-v="red" aria-pressed="' + (P.theme === 'red') + '">RED LIGHT</button><button class="chip" data-act="pref" data-k="theme" data-v="night" aria-pressed="' + (P.theme === 'night') + '">NIGHT</button></div></div>' +
+        '<div class="setrow"><label>Display</label><div class="seg-row"><button class="chip" data-act="pref" data-k="theme" data-v="day" aria-pressed="' + (P.theme === 'day') + '">DAY</button><button class="chip" data-act="pref" data-k="theme" data-v="night" aria-pressed="' + (P.theme === 'night') + '">NIGHT</button></div></div>' +
         '<div class="setrow"><button class="chip" style="width:100%;border-color:var(--em)" data-act="newFlight">NEW FLIGHT — CLEAR ALL (double-tap)</button></div>';
     }
     el.innerHTML = h + '</div>';
@@ -318,6 +318,7 @@
   }
 
   function render() {
+    if (ST.prefs.theme === 'red') ST.prefs.theme = 'night';
     var app = $('app'); app.dataset.side = ST.prefs.side; app.dataset.theme = ST.prefs.theme;
     renderHeader(); renderMain(); renderFlow(); renderBar(); renderSheet(); renderEmerg(); renderConfirm();
   }
@@ -337,7 +338,7 @@
       case 'phases': ui.sheet = 'phases'; renderSheet(); break;
       case 'settings': ui.sheet = 'settings'; renderSheet(); break;
       case 'closeSheet': ui.sheet = null; renderSheet(); break;
-      case 'red': ST.prefs.theme = ST.prefs.theme === 'red' ? 'day' : 'red'; save(); render(); break;
+      case 'night': ST.prefs.theme = ST.prefs.theme === 'night' ? 'day' : 'night'; save(); render(); break;
       case 'pref': ST.prefs[t.dataset.k] = t.dataset.v; save(); render(); break;
       case 'restartHere': dbl('rh', restartHere); break;
       case 'restartAt': dbl('r:' + id, function () { restartFrom(id); }); break;
