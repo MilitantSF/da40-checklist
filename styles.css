@@ -1,15 +1,15 @@
-/* Palettes. Day = white. Night = red on black. Red light = very light red background, dark red text. */
+/* Palettes. Day = white. Night = dim dark gray. Red light = true cockpit red on black. */
 :root{
   --bg:#ffffff; --fg:#0a0a0a; --mut:#4a4a4a; --line:#0a0a0a; --card:#f4f4f4;
   --em:#d71920; --em-fg:#ffffff; --note-bg:#fff3c4; --note-fg:#2b2200;
 }
 .app[data-theme="night"]{
-  --bg:#000000; --fg:#ff4a3d; --mut:#c23a30; --line:#8a160f; --card:#120202;
-  --em:#9a0000; --em-fg:#ffd2cd; --note-bg:#1a0403; --note-fg:#ff6a5c;
+  --bg:#0d0f12; --fg:#d6d9de; --mut:#8a9099; --line:#3a3f47; --card:#171a1f;
+  --em:#b3121a; --em-fg:#ffffff; --note-bg:#2a2410; --note-fg:#e8d38a;
 }
 .app[data-theme="red"]{
-  --bg:#fde8e8; --fg:#3b0606; --mut:#6b1a1a; --line:#5a0d0d; --card:#fbe0e0;
-  --em:#b3121a; --em-fg:#ffffff; --note-bg:#f9d6d6; --note-fg:#3b0606;
+  --bg:#000000; --fg:#ff2a1a; --mut:#c41a10; --line:#7a0a05; --card:#140100;
+  --em:#d40000; --em-fg:#000000; --note-bg:#1f0200; --note-fg:#ff4a3a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overscroll-behavior:none}
@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .app[data-side="right"] .hdr .ttl{justify-content:flex-end;text-align:right}
 .hdr .n{font-size:21px;text-align:center;overflow-wrap:break-word;font-weight:800;line-height:1.15}
 .em-btn{flex:none;min-width:84px;min-height:58px;padding:0 10px;border-radius:12px;background:var(--em);color:var(--em-fg);font-weight:900;font-size:17px;letter-spacing:.03em;line-height:1.05;border:3px solid var(--em)}
-.app[data-theme="night"] .em-btn{border-color:var(--fg)}
+.app[data-theme="red"] .em-btn{border-color:var(--fg)}
 .hbtn{flex:none;min-width:46px;min-height:58px;border-radius:12px;border:3px solid var(--line);font-weight:800;font-size:12px;letter-spacing:.03em;padding:0 6px}
 .hbtn[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 
@@ -104,8 +104,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .item.must{border-width:5px;border-color:var(--must);background:var(--must-bg);box-shadow:0 0 0 3px var(--must-ring)}
 .item.must .chk{border-color:var(--must)}
 :root{--must:#b3121a;--must-bg:#ffe1e1;--must-ring:#f6b8b8}
-.app[data-theme="night"]{--must:#ff4a3d;--must-bg:#2a0604;--must-ring:#5a0d08}
-.app[data-theme="red"]{--must:#8f0b12;--must-bg:#f8cfcf;--must-ring:#e9a3a3}
+.app[data-theme="night"]{--must:#f2b84b;--must-bg:#2a2108;--must-ring:#5c4813}
+.app[data-theme="red"]{--must:#ff2a1a;--must-bg:#3a0300;--must-ring:#8a0a05}
 .hrow{display:flex;align-items:stretch;gap:8px}
 .app[data-side="right"] .hrow{flex-direction:row-reverse}
 .hsp{flex:1}
@@ -134,7 +134,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* checked items stay visible, shown as done (green) until the whole phase is complete */
 :root{--done:#0a7d32;--done-bg:#e3f6e9;--done-fg:#0a5a26}
 .app[data-theme="night"]{--done:#3ddc84;--done-bg:#04140a;--done-fg:#3ddc84}
-.app[data-theme="red"]{--done:#0a7d32;--done-bg:#d9f0df;--done-fg:#075c25}
+.app[data-theme="red"]{--done:#1fa35a;--done-bg:#020d05;--done-fg:#2fbf6a}
 .item.done{border-color:var(--done);background:var(--done-bg)}
 .item.done .chk{background:var(--done);border-color:var(--done);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:900;line-height:1}
 .item.done .nm,.item.done .ac{color:var(--done-fg)}
