@@ -13,17 +13,30 @@
     before_landing: { btn: 'MISSED APPROACH', sub: 'jump to CLIMB', target: 'climb_no_earlier_than_400_agl' },
     go_around: { btn: 'MISSED APPROACH', sub: 'jump to CLIMB', target: 'climb_no_earlier_than_400_agl' }
   };
-  var lastTap = { key: '', t: 0 };
   var PICK = '__engine_start__';
   // BEFORE ENGINE START: one group tap checks items 1-23 except BAT MASTER SWITCH, which needs its own tap.
   var GROUP = { phase: 'before_engine_start', exclude: 'BAT MASTER SWITCH', label: 'CHECK ALL EXCEPT BAT MASTER SWITCH' };
   // CABIN INSPECTION: one grouped check. A single tap checks all 22 items; the items stay visible (green) until the phase is complete.
   var CABIN = { phase: 'cabin_inspection', label: 'CHECK ALL' };
-  // Taxiing phase: WHEN ENGINE STARTS + BEFORE TAXI + TAXI + RUNUP, each paper heading kept as a section label.
-  var TAXI = '__taxiing__';
-  var TAXI_MEMBERS = ['when_engine_starts', 'before_taxi', 'taxi', 'runup_position_a_c_into_wind_if_possible'];
-  var ADVANCE_DELAY = 800;   // lets the last item show green before the phase changes
-  var advTimer = null;
+  var ADVANCE_DELAY = 1000;  // green "<SECTION> COMPLETE" band shows ~1 s before the next section slides in
+  var advTimer = null, bandTimer = null;
+  // v8: six phases in the PHASES list; each holds the original paper headings as sections that advance one at a time.
+  var GROUPS = [
+    { id: 'preflight', label: 'PRE-FLIGHT', swipe: true,
+      sections: ['cabin_inspection', 'left_wing_inspection', 'fuselage_empennage_inspection', 'right_wing_inspection', 'nose_engine_inspection', 'before_engine_start'] },
+    { id: 'engine_startup', label: 'ENGINE STARTUP',
+      sections: [PICK, 'engine_start_cold_engine', 'engine_start_warm_engine', 'engine_start_flooded_engine', 'when_engine_starts'] },
+    { id: 'taxi', label: 'TAXI', sections: ['before_taxi', 'taxi', 'runup_position_a_c_into_wind_if_possible'] },
+    { id: 'before_takeoff_climb', label: 'BEFORE TAKEOFF – CLIMB',
+      sections: ['before_takeoff', 'climb_no_earlier_than_400_agl', 'climb_above_pattern_altitude'] },
+    { id: 'cruise', label: 'CRUISE', sections: ['cruise_level_off', 'before_maneuvering'] },
+    { id: 'descent_after_landing', label: 'DESCENT – AFTER LANDING',
+      sections: ['descent_approach', 'before_landing', 'go_around', 'after_landing', 'engine_shutdown', 'postflight_inspection'] }
+  ];
+  var LOCK_GROUP = 3;        // reaching phase 4 (BEFORE TAKEOFF – CLIMB) locks phases 1-3
+  var SWIPE_SECTIONS = GROUPS[0].sections;
+  var UNDO = [];             // snapshots of ST.checked for the swipe sections (in memory only; cleared on section change)
+  var transitioning = false;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -33,112 +46,176 @@
     var d = defaults();
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.checked) { d.phase = s.phase; d.checked = s.checked; d.locked = !!s.locked; if (s.prefs && s.prefs.theme) d.prefs.theme = s.prefs.theme; }
+      if (s && s.checked) { d.phase = s.phase; d.checked = s.checked; d.locked = !!s.locked; if (s.prefs && s.prefs.theme) d.prefs.theme = s.prefs.theme; if (s.startChoice) d.startChoice = s.startChoice; }
     } catch (e) {}
     return d;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
 
-  /* ---------- flow: phases in document order ---------- */
+  /* ---------- flow: six phases, each made of paper-heading sections shown one at a time ---------- */
   var phases = function () { return DATA.phases; };
   function pIdx(id) { var p = phases(); for (var i = 0; i < p.length; i++) if (p[i].id === id) return i; return -1; }
   function isStart(p) { return !!p.variant; }
   function startPhases() { return phases().filter(isStart); }
-  // Flow units in order: paper phases, with the three engine-start variants preceded by the picker,
-  // and the four taxiing headings merged into one unit.
-  function units() {
-    var out = [], seenTaxi = false;
-    phases().forEach(function (p) {
-      if (p.id === 'before_engine_start') { out.push({ id: p.id, members: [p] }); return; }
-      if (isStart(p)) {
-        if (!out.some(function (u) { return u.id === PICK; })) out.push({ id: PICK, members: [] });
-        out.push({ id: p.id, members: [p] }); return;
-      }
-      if (TAXI_MEMBERS.indexOf(p.id) >= 0) {
-        if (!seenTaxi) { out.push({ id: TAXI, members: [] }); seenTaxi = true; }
-        out[out.length - 1].members.push(p); return;
-      }
-      out.push({ id: p.id, members: [p] });
+  function isStartId(id) { var p = pIdx(id) >= 0 ? phases()[pIdx(id)] : null; return !!p && isStart(p); }
+  function groupOf(sectionId) {
+    for (var g = 0; g < GROUPS.length; g++) if (GROUPS[g].sections.indexOf(sectionId) >= 0) return g;
+    return -1;
+  }
+  function curPhase() { return pIdx(ST.phase) >= 0 ? phases()[pIdx(ST.phase)] : null; }
+  function sectionDone(id) {
+    if (id === PICK) return false;
+    var p = pIdx(id) >= 0 ? phases()[pIdx(id)] : null;
+    if (!p || !p.items.length) return false;
+    return p.items.every(function (it) { return ST.checked[it.id]; });
+  }
+  // Sections of a phase in flow order; the engine-start variants are alternatives (only the chosen one counts).
+  function groupSections(g) {
+    var out = [];
+    GROUPS[g].sections.forEach(function (s) {
+      if (isStartId(s)) { if (s === ST.startChoice) out.push(s); return; }
+      out.push(s);
     });
     return out;
   }
-  function unitIndex(id) {
-    if (TAXI_MEMBERS.indexOf(id) >= 0) id = TAXI;
-    var u = units(); for (var i = 0; i < u.length; i++) if (u[i].id === id) return i; return -1;
-  }
-  function nextAfter(i) {
-    var u = units();
-    if (i < 0) return null;
-    if (u[i].members.length && isStart(u[i].members[0])) { // start variants are alternatives: after any of them -> taxiing
-      for (var k = i + 1; k < u.length; k++) if (u[k].id === TAXI) return TAXI;
+  function nextSection(id) {
+    var g = groupOf(id); if (g < 0) return null;
+    if (id === PICK) return null;                    // the picker waits for a choice
+    if (isStartId(id)) return 'when_engine_starts';  // after any start variant -> WHEN ENGINE STARTS
+    var secs = GROUPS[g].sections, i = secs.indexOf(id);
+    if (i + 1 < secs.length) {
+      var n = secs[i + 1];
+      if (isStartId(n)) { // next is the picker (or a variant if a choice exists)
+        return ST.startChoice || PICK;
+      }
+      return n;
     }
-    return i + 1 < u.length ? u[i + 1].id : null;
+    if (g + 1 < GROUPS.length) return GROUPS[g + 1].sections[0];
+    return null;
   }
-  function unitItems(u) { var out = []; u.members.forEach(function (p) { p.items.forEach(function (it) { out.push(it); }); }); return out; }
-  function curUnit() { var i = unitIndex(ST.phase); return i < 0 ? null : units()[i]; }
-  function unitDone(u) { var its = unitItems(u); return its.length > 0 && its.every(function (it) { return ST.checked[it.id]; }); }
-  // Phases before BEFORE TAKEOFF are locked once BEFORE TAKEOFF has been reached.
-  function lockBoundary() { return unitIndex('before_takeoff'); }
-  function isLockedUnit(id) { var i = unitIndex(id); return !!ST.locked && i >= 0 && i < lockBoundary(); }
-  function updateLock() { var i = unitIndex(ST.phase); if (i >= lockBoundary()) ST.locked = true; }
+  // Phases 1-3 are locked once phase 4 (BEFORE TAKEOFF – CLIMB) has been reached.
+  function isLockedGroup(g) { return !!ST.locked && g >= 0 && g < LOCK_GROUP; }
+  function isLockedUnit(id) { return isLockedGroup(groupOf(id)); }
+  function updateLock() { var g = groupOf(ST.phase); if (g >= LOCK_GROUP) ST.locked = true; }
   function remaining(p) { return p.items.filter(function (it) { return !ST.checked[it.id]; }); }
-  function curPhase() { return pIdx(ST.phase) >= 0 ? phases()[pIdx(ST.phase)] : null; }
+  function curDone() { var p = curPhase(); return !!p && p.items.length > 0 && p.items.every(function (it) { return ST.checked[it.id]; }); }
+  function isSwipeSection(id) { return SWIPE_SECTIONS.indexOf(id) >= 0; }
+
+  /* ---------- undo (swipe, CHECK ALL, BAT MASTER tap) ---------- */
+  function snapshot() {
+    UNDO.push(JSON.parse(JSON.stringify(ST.checked)));
+    if (UNDO.length > 30) UNDO.shift();
+  }
+  function undoLast() {
+    if (!UNDO.length || transitioning) return;
+    cancelAdvance();
+    ST.checked = UNDO.pop();
+    save(); render();
+  }
 
   /* ---------- actions ---------- */
+  function cancelAdvance() {
+    clearTimeout(advTimer); advTimer = null;
+    clearTimeout(bandTimer); bandTimer = null;
+    var b = $('band'); if (b) b.hidden = true;
+    transitioning = false;
+    var sl = $('slider'); if (sl) sl.classList.remove('slide-out', 'slide-in');
+  }
+  // Section complete: show the green "<SECTION> COMPLETE" band ~1 s, then slide in the next section.
   function scheduleAdvance() {
     clearTimeout(advTimer);
     advTimer = setTimeout(function () {
       advTimer = null;
-      var u = curUnit();
-      if (!u || !unitDone(u)) return;
-      var n = nextAfter(unitIndex(u.id));
-      if (n) { ST.phase = n; updateLock(); save(); $('main').scrollTop = 0; render(); }
-    }, ADVANCE_DELAY);
+      if (!curDone()) return;
+      var from = ST.phase, n = nextSection(from);
+      var label = phases()[pIdx(from)].label;
+      var band = $('band');
+      band.textContent = label + ' COMPLETE';
+      band.hidden = false;
+      transitioning = true;
+      bandTimer = setTimeout(function () {
+        bandTimer = null;
+        band.hidden = true;
+        if (!n) { transitioning = false; return; }   // last section: stay, all green
+        var sl = $('slider');
+        sl.classList.add('slide-out');
+        bandTimer = setTimeout(function () {
+          bandTimer = null;
+          ST.phase = n; UNDO = []; updateLock(); save();
+          sl.classList.remove('slide-out'); sl.classList.add('slide-in');
+          $('main').scrollTop = 0;
+          render();
+          void sl.offsetWidth;
+          sl.classList.remove('slide-in');
+          transitioning = false;
+        }, 350);
+      }, ADVANCE_DELAY);
+    }, 150);
   }
   function afterChange() {
-    var u = curUnit();
-    if (u && unitDone(u) && nextAfter(unitIndex(u.id))) scheduleAdvance();
-    else { clearTimeout(advTimer); advTimer = null; }
+    if (curDone() && !transitioning) scheduleAdvance();
+    else if (!curDone() && !transitioning) { clearTimeout(advTimer); advTimer = null; }
     save(); render();
   }
   function check(id) {
+    if (transitioning) return;
     if (ST.checked[id]) delete ST.checked[id]; else ST.checked[id] = true;   // tap again = uncheck
     afterChange();
   }
   function groupCheck() {
-    var p = curPhase(); if (!p || p.id !== GROUP.phase) return;
+    var p = curPhase(); if (!p || p.id !== GROUP.phase || transitioning) return;
+    snapshot();
     p.items.forEach(function (it) { if (it.item !== GROUP.exclude) ST.checked[it.id] = true; });
     afterChange();
   }
   function cabinGroup() {
-    var p = curPhase(); if (!p || p.id !== CABIN.phase) return;
+    var p = curPhase(); if (!p || p.id !== CABIN.phase || transitioning) return;
+    snapshot();
     p.items.forEach(function (it) { ST.checked[it.id] = true; });
     afterChange();
   }
-  function goTo(id) {
-    if (isLockedUnit(id)) return;
-    if (TAXI_MEMBERS.indexOf(id) >= 0) id = TAXI;
-    ST.phase = id; ui.sheet = null; updateLock(); save(); render(); $('main').scrollTop = 0;
+  // PHASES list: go to a phase's first section with unchecked items, or its first section if all are done. Never clears checks.
+  function groupTarget(g) {
+    var secs = groupSections(g);
+    for (var i = 0; i < secs.length; i++) {
+      var s = secs[i];
+      if (s === PICK) { if (!ST.startChoice) return PICK; continue; }
+      if (!sectionDone(s)) return s;
+    }
+    return secs[0];
+  }
+  function goToGroup(gid) {
+    var g = -1; for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === gid) g = i;
+    if (g < 0 || isLockedGroup(g)) return;
+    cancelAdvance();
+    ST.phase = groupTarget(g); UNDO = []; ui.sheet = null; updateLock(); save(); render(); $('main').scrollTop = 0;
+  }
+  function goTo(id) {   // engine-start picker choice
+    if (isLockedUnit(id) || transitioning) return;
+    if (isStartId(id)) ST.startChoice = id;
+    cancelAdvance();
+    ST.phase = id; UNDO = []; ui.sheet = null; updateLock(); save(); render(); $('main').scrollTop = 0;
+  }
+  // Paper-order list of sections, used by the hold-to-confirm resets (TAXI BACK / MISSED APPROACH).
+  function flowOrder() {
+    var out = [];
+    GROUPS.forEach(function (g) { g.sections.forEach(function (s) { if (s !== PICK) out.push(s); }); });
+    return out;
   }
   function clearFrom(id) {
-    var ui_ = unitIndex(id); if (ui_ < 0) return;
-    var u = units();
-    for (var i = ui_; i < u.length; i++) unitItems(u[i]).forEach(function (it) { delete ST.checked[it.id]; });
+    var fo = flowOrder(), i0 = fo.indexOf(id); if (i0 < 0) return;
+    for (var i = i0; i < fo.length; i++) {
+      var p = phases()[pIdx(fo[i])];
+      if (p) p.items.forEach(function (it) { delete ST.checked[it.id]; });
+    }
+    if (fo.slice(i0).some(isStartId)) delete ST.startChoice;
   }
-  function restartFrom(id) {
+  function resetTo(id) {   // only used by the TAXI BACK / MISSED APPROACH confirm screen
     if (isLockedUnit(id)) return;
-    clearTimeout(advTimer); advTimer = null;
-    clearFrom(id); goTo(id);
-  }
-  // Restart while on the engine-start choice clears from the first start variant.
-  function restartHere() {
-    if (ST.phase === PICK) { if (isLockedUnit(PICK)) return; clearTimeout(advTimer); clearFrom(startPhases()[0].id); save(); render(); return; }
-    restartFrom(ST.phase);
-  }
-  function dbl(key, fn) {
-    var now = Date.now();
-    if (lastTap.key === key && now - lastTap.t < 700) { lastTap = { key: '', t: 0 }; fn(); }
-    else lastTap = { key: key, t: now };
+    cancelAdvance();
+    clearFrom(id);
+    UNDO = [];
+    ST.phase = id; ui.sheet = null; updateLock(); save(); render(); $('main').scrollTop = 0;
   }
 
   /* ---------- checklist ---------- */
@@ -146,55 +223,102 @@
     var pre = n.k ? '<b>' + esc(n.k) + ':</b> ' : '';
     return '<div class="' + cls + (n.k ? ' ' + n.k : '') + '">' + pre + esc(n.t) + '</div>';
   }
-  function isMust(p, it) { return p.id === GROUP.phase && it.item === GROUP.exclude && !ST.checked[it.id]; }
-  function itemHtml(it, p) {
-    var pre = (it.night ? '(NIGHT ONLY) ' : '') + (it.ifr ? '(IFR ONLY) ' : '');
+  function itemPre(it) { return (it.night ? '(NIGHT ONLY) ' : '') + (it.ifr ? '(IFR ONLY) ' : ''); }
+  // tap-checkbox row (every phase outside the pre-flight swipe sections)
+  function itemHtml(it) {
+    var pre = itemPre(it);
     var done = !!ST.checked[it.id];
-    var h = '<button class="item' + (p && isMust(p, it) ? ' must' : '') + (done ? ' done' : '') + '" data-act="check" data-id="' + it.id + '" aria-pressed="' + done + '"><span class="chk">' + (done ? '✓' : '') + '</span><span class="txt">';
+    var h = '<button class="item' + (done ? ' done' : '') + '" data-act="check" data-id="' + it.id + '" aria-pressed="' + done + '"><span class="chk">' + (done ? '\u2713' : '') + '</span><span class="txt">';
     h += '<span class="nm">' + esc(pre + it.item) + '</span>';
     if (it.action) h += '<span class="ac">' + esc(it.action) + '</span>';
     (it.sub || []).forEach(function (s) { h += '<span class="sub">' + esc(s.t) + (s.a ? ' <b>' + esc(s.a) + '</b>' : '') + '</span>'; });
     (it.notes || []).forEach(function (n) { h += noteHtml(n, 'note'); });
     return h + '</span></button>';
   }
+  // swipe row: "ITEM / ACTION" (item regular, action bold, muted slash). The slash stays glued to the first action word when a line wraps.
+  function swipeLine(it) {
+    var h = '<span class="ln"><span class="nm">' + esc(itemPre(it) + it.item) + '</span>';
+    if (it.action) {
+      var a = String(it.action), m = a.match(/^(\S+)([\s\S]*)$/), first = m ? m[1] : a, rest = m ? m[2] : '';
+      h += '<span class="nowrap"><span class="sep">/</span><span class="ac">' + esc(first) + '</span></span>' + (rest ? '<span class="ac">' + esc(rest) + '</span>' : '');
+    }
+    (it.sub || []).forEach(function (s) { h += '<span class="sub">' + esc(s.t) + (s.a ? ' <b>' + esc(s.a) + '</b>' : '') + '</span>'; });
+    (it.notes || []).forEach(function (n) { h += noteHtml(n, 'note'); });
+    return h + '</span>';
+  }
   function renderHeader() {
     var p = curPhase();
-    var title = ui.confirm ? 'Confirm reset' : (ST.phase === PICK || ST.phase === TAXI ? '' : (p ? p.label : ''));
+    var title = ui.confirm ? 'Confirm reset' : (ST.phase === PICK ? '' : (p ? p.label : ''));
     var night = ST.prefs.theme === 'night';
-    // Header, left to right: EMERGENCY (pinned, left) | NEW FLIGHT (hold 2 s) | NIGHT MODE | PHASES (outer right edge)
+    // Header, left to right: PHASES (left edge) | EMERGENCY (single line) | NIGHT MODE (centered in the free space) | NEW FLIGHT (hold 3 s, right edge)
     $('hdr').innerHTML =
-      '<div class="hrow"><button class="em-btn" data-act="emerg">EMER-<br>GENCY</button>' +
+      '<div class="hrow"><button class="hbtn" data-act="phases">PHASES</button>' +
+      '<button class="em-btn" data-act="emerg">EMERGENCY</button>' +
       '<span class="hsp"></span>' +
-      '<button class="hbtn nf" id="nfBtn"><span class="fill" id="nfFill"></span><span class="lbl">NEW<br>FLIGHT</span></button>' +
       '<button class="hbtn" data-act="night" aria-pressed="' + night + '">NIGHT<br>MODE</button>' +
-      '<button class="hbtn" data-act="phases">PHASES</button></div>' +
+      '<span class="hsp"></span>' +
+      '<button class="hbtn nf" id="nfBtn"><span class="fill" id="nfFill"></span><span class="lbl">NEW<br>FLIGHT</span></button></div>' +
       '<div class="ttl"><div class="n">' + esc(title) + '</div></div>';
   }
-  function sectionLabel(text) { return '<div class="sec">' + esc(text) + '</div>'; }
+  var SW = { p: null, rows: [], rail: null, g: -1 };   // swipe-section DOM refs (rebuilt on every render)
+  function gateIndex(p) {
+    if (p.id !== GROUP.phase) return -1;
+    for (var i = 0; i < p.items.length; i++) if (p.items[i].item === GROUP.exclude) return i;
+    return -1;
+  }
   function renderMain() {
-    var h = '';
+    var main = $('main'), keep = main.dataset.sec === ST.phase ? main.scrollTop : 0, h = '', p = curPhase();
+    var swipe = ST.phase !== PICK && !!p && isSwipeSection(p.id);
+    SW = { p: null, rows: [], rail: null, g: -1 };
+    main.classList.toggle('swipe', swipe);
     if (ST.phase === PICK) {
-      h += '<div class="pick">' + startPhases().map(function (p) { return '<button data-act="goto" data-id="' + p.id + '">' + esc(p.label) + '</button>'; }).join('') + '</div>';
-    } else if (ST.phase === TAXI) {
-      var u = curUnit();
-      u.members.forEach(function (p) {
-        h += sectionLabel(p.label);
-        p.items.forEach(function (it) { h += itemHtml(it, p); });
-        (p.notes || []).forEach(function (n) { h += noteHtml(n, 'pnote'); });
+      h += '<div class="pick">' + startPhases().map(function (s) { return '<button data-act="goto" data-id="' + s.id + '">' + esc(s.label) + '</button>'; }).join('') + '</div>';
+    } else if (swipe) {
+      var g = gateIndex(p);
+      h += '<div class="rows" id="rows">';
+      p.items.forEach(function (it, i) {
+        if (i === g) h += '<div class="srow gate" data-i="' + i + '" role="button"><span class="chk"></span>' + swipeLine(it) + '<span class="tag">TAP TO<br>CONFIRM</span></div>';
+        else h += '<div class="srow" data-i="' + i + '">' + swipeLine(it) + '</div>';
       });
-    } else {
-      var p = curPhase();
-      if (p) {
-        if (p.id === CABIN.phase && p.items.some(function (it) { return !ST.checked[it.id]; }))
-          h += '<button class="group" data-act="cabinGroup">' + esc(CABIN.label) + '</button>';
-        if (p.id === GROUP.phase && p.items.some(function (it) { return it.item !== GROUP.exclude && !ST.checked[it.id]; }))
-          h += '<button class="group" data-act="group">' + esc(GROUP.label) + '</button>';
-        p.items.forEach(function (it) { h += itemHtml(it, p); });   // checked items stay visible (green) until the phase is complete
-        (p.notes || []).forEach(function (n) { h += noteHtml(n, 'pnote'); });
-      }
+      h += '<div class="rail" id="rail" aria-hidden="true"><div class="fill"></div><div class="lbl">SWIPE</div><div class="brk" hidden></div></div></div>';
+      (p.notes || []).forEach(function (n) { h += noteHtml(n, 'pnote'); });
+      // CHECK ALL lives at the bottom of the checklist, with UNDO beside it
+      h += '<div class="tools"><button class="undo" id="undoBtn" data-act="undo">\u21B6 UNDO</button>' +
+        (p.id === CABIN.phase || p.id === GROUP.phase ? '<button class="group" id="checkAllBtn" data-act="' + (p.id === CABIN.phase ? 'cabinGroup' : 'group') + '">' + esc(p.id === CABIN.phase ? CABIN.label : GROUP.label) + '</button>' : '') + '</div>';
+    } else if (p) {
+      p.items.forEach(function (it) { h += itemHtml(it); });   // checked items stay visible (green) until the section is complete
+      (p.notes || []).forEach(function (n) { h += noteHtml(n, 'pnote'); });
     }
     h += '<div class="foot">Source: ' + esc(DATA.airframe.source) + '.<br>' + esc(DATA.airframe.disclaimer) + '</div>';
-    $('main').innerHTML = h;
+    main.innerHTML = h;
+    main.dataset.sec = ST.phase;
+    main.scrollTop = keep;
+    if (swipe) {
+      SW.p = p; SW.g = gateIndex(p); SW.rail = $('rail');
+      SW.rows = Array.prototype.slice.call(main.querySelectorAll('.srow'));
+      paintSwipe();
+    }
+  }
+  function paintSwipe() {
+    if (!SW.p || !SW.rail) return;
+    var p = SW.p, g = SW.g, n = p.items.length, rows = SW.rows;
+    rows.forEach(function (r, i) {
+      var d = !!ST.checked[p.items[i].id];
+      r.classList.toggle('done', d);
+      if (i === g) { r.setAttribute('aria-pressed', d); r.querySelector('.chk').textContent = d ? '\u2713' : ''; r.querySelector('.tag').style.visibility = d ? 'hidden' : ''; }
+    });
+    var last = rows[n - 1];
+    SW.rail.style.height = (last.offsetTop + last.offsetHeight) + 'px';
+    var brk = SW.rail.querySelector('.brk');
+    if (g >= 0) { brk.hidden = false; brk.style.top = (rows[g].offsetTop - 3) + 'px'; brk.style.height = (rows[g].offsetHeight + 6) + 'px'; } else brk.hidden = true;
+    var k = 0; while (k < n && ST.checked[p.items[k].id]) k++;
+    var fill = SW.rail.querySelector('.fill');
+    fill.style.height = (k === 0 ? 0 : rows[k - 1].offsetTop + rows[k - 1].offsetHeight) + 'px';
+    fill.classList.toggle('on', k > 0);
+    var covered = true;
+    for (var i = 0; i < n; i++) if (i !== g && !ST.checked[p.items[i].id]) covered = false;
+    var ca = $('checkAllBtn'); if (ca) ca.hidden = covered;
+    var ub = $('undoBtn'); if (ub) ub.disabled = !UNDO.length;
   }
   function renderFlow() {
     var r = ST.phase === PICK ? null : RESETS[ST.phase];
@@ -207,9 +331,9 @@
   }
   function renderConfirm() {
     var el = $('confirm');
-    if (!ui.confirm) { el.hidden = true; el.innerHTML = ''; $('main').hidden = false; $('flow').hidden = false; $('bar').hidden = false; return; }
+    if (!ui.confirm) { el.hidden = true; el.innerHTML = ''; $('stage').hidden = false; $('flow').hidden = false; return; }
     el.hidden = false;
-    $('main').hidden = true; $('flow').hidden = true; $('bar').hidden = true;
+    $('stage').hidden = true; $('flow').hidden = true;
     var r = RESETS[ui.confirm], tl = targetLines(r.target);
     el.innerHTML =
       '<div class="cf">' +
@@ -249,18 +373,16 @@
   function confirmReset() {
     var r = RESETS[ui.confirm]; if (!r) return;
     ui.confirm = null;
-    restartFrom(r.target);
-  }
-  function renderBar() {
-    $('bar').innerHTML = '<button class="btn" data-act="restartHere">↺ RESTART FROM THIS PHASE (double-tap)</button>';
+    resetTo(r.target);
   }
 
-  /* ---------- NEW FLIGHT: 2-second press-and-hold in the header ---------- */
-  var NF_HOLD_MS = 2000;
+  /* ---------- NEW FLIGHT: 3-second press-and-hold in the header ---------- */
+  var NF_HOLD_MS = 3000;
   var nf = { timer: null, raf: null, start: 0 };
   function newFlight() {
     var kp = ST.prefs;                 // same as the old double-tap NEW FLIGHT: clear all, unlock, first phase, keep prefs
-    clearTimeout(advTimer); advTimer = null;
+    cancelAdvance();
+    UNDO = [];
     ST = defaults(); ST.prefs = kp; ST.phase = phases()[0].id;
     ui.sheet = null; ui.confirm = null;
     save(); render(); $('main').scrollTop = 0;
@@ -301,16 +423,13 @@
     var h = '<div class="sheet">';
     if (ui.sheet === 'phases') {
       h += '<div class="sh"><span>PHASES</span><button class="x" data-act="closeSheet">CLOSE</button></div>';
-      units().forEach(function (u) {
-        if (u.id === PICK) return;
-        var locked = isLockedUnit(u.id);
-        var label = u.id === TAXI ? u.members.map(function (m) { return m.label; }).join(' · ') : u.members[0].label;
-        var isCur = u.id === ST.phase || (u.id === TAXI && TAXI_MEMBERS.indexOf(ST.phase) >= 0);
+      GROUPS.forEach(function (g, gi) {
+        var locked = isLockedGroup(gi);
+        var isCur = gi === groupOf(ST.phase);
         if (locked) {
-          h += '<div class="prow locked"><button class="go" disabled>🔒 ' + esc(label) + '</button><button class="rs" disabled>LOCKED</button></div>';
+          h += '<div class="prow locked"><button class="go" disabled>\uD83D\uDD12 ' + esc(g.label) + '</button><span class="lk">LOCKED</span></div>';
         } else {
-          h += '<div class="prow"><button class="go' + (isCur ? ' cur' : '') + '" data-act="goto" data-id="' + u.id + '">' + esc(label) + '</button>' +
-            '<button class="rs" data-act="restartAt" data-id="' + u.id + '">↺ Restart from here<br>(double-tap)</button></div>';
+          h += '<div class="prow"><button class="go' + (isCur ? ' cur' : '') + '" data-act="gotoGroup" data-id="' + g.id + '">' + esc(g.label) + '</button></div>';
         }
       });
     }
@@ -353,7 +472,7 @@
   function render() {
     if (ST.prefs.theme === 'red') ST.prefs.theme = 'night';
     var app = $('app'); app.dataset.theme = ST.prefs.theme;
-    renderHeader(); bindNewFlight(); renderMain(); renderFlow(); renderBar(); renderSheet(); renderEmerg(); renderConfirm();
+    renderHeader(); bindNewFlight(); renderMain(); renderFlow(); renderSheet(); renderEmerg(); renderConfirm();
   }
 
   /* ---------- events ---------- */
@@ -366,13 +485,13 @@
       case 'group': groupCheck(); break;
       case 'cabinGroup': cabinGroup(); break;
       case 'goto': goTo(id); break;
+      case 'gotoGroup': goToGroup(id); break;
+      case 'undo': undoLast(); break;
       case 'openConfirm': ui.confirm = ST.phase; renderConfirm(); break;
       case 'cancelConfirm': holdEnd(); ui.confirm = null; renderConfirm(); break;
       case 'phases': ui.sheet = 'phases'; renderSheet(); break;
       case 'closeSheet': ui.sheet = null; renderSheet(); break;
       case 'night': ST.prefs.theme = ST.prefs.theme === 'night' ? 'day' : 'night'; save(); render(); break;
-      case 'restartHere': dbl('rh', restartHere); break;
-      case 'restartAt': dbl('r:' + id, function () { restartFrom(id); }); break;
       case 'emerg': ui.emerg = 'list'; renderEmerg(); break;
       case 'emClose': ui.emerg = null; ui.emDone = {}; renderEmerg(); break;
       case 'emList': ui.emerg = 'list'; renderEmerg(); break;
@@ -381,13 +500,117 @@
     }
   });
 
+  /* ---------- swipe sections (PRE-FLIGHT): right-edge rail ---------- */
+  var TAP_SLOP = 10;          // px: max finger travel for a BAT MASTER tap
+  var EDGE = 70;              // px: auto-scroll zone at top/bottom of the visible list
+  var DWELL = 350;            // ms: thumb must rest in the edge zone before auto-scroll starts
+  var SP = null, autoRAF = null;
+  function rowAtY(clientY) {
+    var rows = SW.rows, best = -1;
+    for (var i = 0; i < rows.length; i++) { if (clientY >= rows[i].getBoundingClientRect().top) best = i; else break; }
+    return best < 0 ? 0 : best;
+  }
+  function inRailX(x) { if (!SW.rail) return false; var r = SW.rail.getBoundingClientRect(); return x >= r.left && x <= r.right + 1; }
+  function onGateRow(x, y) {
+    var g = SW.g; if (g < 0 || !SW.rows[g]) return false;
+    var r = SW.rows[g].getBoundingClientRect();
+    return y >= r.top - 3 && y <= r.bottom + 3 && x >= r.left && x <= r.right;
+  }
+  function pulseGate() {
+    var g = SW.g; if (g < 0 || ST.checked[SW.p.items[g].id]) return;
+    var r = SW.rows[g]; r.classList.remove('armed'); void r.offsetWidth; r.classList.add('armed');
+  }
+  // In-order fill: extend the contiguous checked prefix from the top through row i, never across an unchecked gate.
+  function fillTo(i) {
+    var g = SW.g, items = SW.p.items, changed = false, limit = i;
+    if (g >= 0 && !ST.checked[items[g].id] && i >= g) { limit = g - 1; pulseGate(); }
+    for (var k = 0; k <= limit; k++) { if (!ST.checked[items[k].id]) { ST.checked[items[k].id] = true; changed = true; } }
+    if (changed) { paintSwipe(); save(); }
+  }
+  function processAt(y) {
+    if (!SP || !SP.swipe) return;
+    var i = rowAtY(y), items = SW.p.items;
+    var a = SP.lastRow == null ? i : SP.lastRow, lo = Math.min(a, i), hi = Math.max(a, i);
+    var g = SW.g;
+    for (var k = lo; k <= hi; k++) {
+      if (g >= 0 && k === g && !ST.checked[items[g].id]) { pulseGate(); continue; }
+      if (g >= 0 && k > g && !ST.checked[items[g].id]) continue;   // rows past an unchecked gate are never filled
+      fillTo(k);
+    }
+    SP.lastRow = i;
+  }
+  function autoScroll(ts) {
+    if (!SP || !SP.swipe) { autoRAF = null; return; }
+    var main = $('main'), r = main.getBoundingClientRect(), dir = 0;
+    if (SP.y > r.bottom - EDGE) dir = 1;
+    else if (SP.y < r.top + EDGE && main.scrollTop > 0) dir = -1;
+    if (SP.stillY == null || Math.abs(SP.y - SP.stillY) > 6) { SP.stillY = SP.y; SP.stillT = ts; }
+    if (dir && ts - SP.stillT >= DWELL && main.scrollHeight > main.clientHeight) {
+      var depth = dir > 0 ? SP.y - (r.bottom - EDGE) : (r.top + EDGE) - SP.y;
+      var v = dir * Math.min(9, depth * 0.15 + 1.5);
+      var before = main.scrollTop; main.scrollTop += v;
+      if (main.scrollTop !== before) processAt(SP.y);
+    }
+    autoRAF = SP && SP.swipe ? requestAnimationFrame(autoScroll) : null;
+  }
+  (function bindSwipe() {
+    var main = $('main');
+    main.addEventListener('pointerdown', function (e) {
+      if (!SW.p || transitioning || ui.sheet || ui.emerg) return;
+      if (SP) return;
+      var railHit = inRailX(e.clientX), gateHit = onGateRow(e.clientX, e.clientY);
+      SP = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: 0,
+             swipe: railHit && !gateHit, gateTap: gateHit, lastRow: null };
+      if (SP.swipe) {
+        try { main.setPointerCapture(e.pointerId); } catch (x) {}
+        SW.rail.classList.add('active');
+        snapshot();
+        processAt(e.clientY);
+        e.preventDefault();
+      }
+    });
+    main.addEventListener('pointermove', function (e) {
+      if (!SP || e.pointerId !== SP.id) return;
+      SP.x = e.clientX; SP.y = e.clientY;
+      SP.moved = Math.max(SP.moved, Math.hypot(e.clientX - SP.x0, e.clientY - SP.y0));
+      if (!SP.swipe) return;
+      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      if (evs.length) evs.forEach(function (c) { processAt(c.clientY); }); else processAt(e.clientY);
+      if (!autoRAF) autoRAF = requestAnimationFrame(autoScroll);
+    });
+    function end(e, cancelled) {
+      if (!SP || e.pointerId !== SP.id) return;
+      var p = SP; SP = null;
+      if (SW.rail) SW.rail.classList.remove('active');
+      if (autoRAF) { cancelAnimationFrame(autoRAF); autoRAF = null; }
+      if (p.swipe) {
+        if (!cancelled) processAt(e.clientY);
+        if (UNDO.length && JSON.stringify(UNDO[UNDO.length - 1]) === JSON.stringify(ST.checked)) UNDO.pop();   // swipe changed nothing
+        save(); paintSwipe(); afterChange();
+        return;   // lifting at the end of a swipe is never a tap
+      }
+      if (!cancelled && p.gateTap && p.moved < TAP_SLOP && onGateRow(e.clientX, e.clientY) && SW.p) {
+        var g = SW.g, id = SW.p.items[g].id;
+        if (!ST.checked[id]) { snapshot(); ST.checked[id] = true; SW.rows[g].classList.remove('armed'); afterChange(); }
+      }
+    }
+    main.addEventListener('pointerup', function (e) { end(e, false); });
+    main.addEventListener('pointercancel', function (e) { end(e, true); });
+    window.addEventListener('resize', function () { paintSwipe(); });
+  })();
+
   /* ---------- boot ---------- */
   function boot(data) {
     DATA = data; ST = load();
-    if (TAXI_MEMBERS.indexOf(ST.phase) >= 0) ST.phase = TAXI;
-    if (ST.phase !== PICK && unitIndex(ST.phase) < 0) ST.phase = phases()[0].id;
+    if (ST.phase === '__taxiing__') {   // v7 saved state: combined Taxiing -> first of its sections not yet done
+      var tx = ['when_engine_starts', 'before_taxi', 'taxi', 'runup_position_a_c_into_wind_if_possible'];
+      ST.phase = tx.filter(function (s) { return !sectionDone(s); })[0] || tx[0];
+    }
+    if (isStartId(ST.phase) && !ST.startChoice) ST.startChoice = ST.phase;
+    if (ST.phase !== PICK && groupOf(ST.phase) < 0) ST.phase = phases()[0].id;
     updateLock();
     render();
+    window.__da40 = { state: function () { return JSON.parse(JSON.stringify(ST)); }, undo: function () { return UNDO.length; } };
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
     var lock = function () { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} };
     lock(); document.addEventListener('visibilitychange', lock);
