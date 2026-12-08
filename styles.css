@@ -200,7 +200,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   font-weight:900;font-size:16px;line-height:1.15;padding:4px 10px;letter-spacing:.02em}
 .app[data-theme="night"] .tools .next{color:#04140a}
 .tools .next[hidden],.tools .group[hidden]{display:none}
-.spacer{height:0}
 /* hard-stop rows: an item NOTE runs full width under the line (keeps the item text from being squeezed) */
 .srow.gate{flex-wrap:wrap}
 .srow.gate .ln{flex:1 1 0}

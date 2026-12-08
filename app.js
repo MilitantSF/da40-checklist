@@ -317,27 +317,14 @@
       (p.notes || []).forEach(function (n) { h += noteHtml(n, 'pnote'); });
     }
     h += '<div class="foot">Source: ' + esc(DATA.airframe.source) + '.<br>' + esc(DATA.airframe.disclaimer) + '</div>';
-    if (swipe) h += '<div class="spacer" id="spacer"></div>';
     main.innerHTML = h;
     main.dataset.sec = ST.phase;
     if (swipe) {
       SW.p = p; SW.gates = gatesOf(p); SW.rail = $('rail');
       SW.rows = Array.prototype.slice.call(main.querySelectorAll('.srow'));
       paintSwipe();
-      sizeSpacer();
     }
     main.scrollTop = keep;
-  }
-  // Bottom room so the last row can be scrolled up to the top third with UNDO / NEXT showing below it (long lists only).
-  function sizeSpacer() {
-    var sp = $('spacer'), main = $('main'); if (!sp || !SW.rows.length) return;
-    sp.style.height = '0px';
-    var H = main.clientHeight, sh = main.scrollHeight;
-    if (sh <= H + 1) return;
-    var last = SW.rows[SW.rows.length - 1];
-    var lastTop = last.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
-    var need = Math.ceil(lastTop - H * 0.5 + H - sh);
-    if (need > 0) sp.style.height = need + 'px';
   }
   function paintSwipe() {
     if (!SW.p || !SW.rail) return;
@@ -543,11 +530,18 @@
   });
 
   /* ---------- swipe (every checklist): right-edge rail ---------- */
-  // The rail maps the thumb to a "frontier" row. Down to the top-third line the frontier is the row under the thumb.
-  // Past that line the list scrolls continuously so the frontier row stays on the line, and the remaining rows are
-  // spread over the thumb's remaining travel, so reaching the bottom of the screen reaches the last row (and the
-  // UNDO / NEXT buttons just below it). Rows are found from content coordinates, so scrolling never confuses detection.
+  // v11 thumb-mapped swipe. The right-edge rail is the swipe pad. Thumb travel from where the swipe starts down to the
+  // pad's halfway line (H/2 from the top of the list viewport) is mapped linearly onto the rows still to do (up to the
+  // next open hard stop, or the end of the list). The list scrolls from the first movement so that, at halfway, the last
+  // row sits near the bottom of the screen with UNDO / NEXT below it. Checks follow a lagging cursor that can advance at
+  // most VMAX rows per second, so a fast flick can never mass-check.
   var TAP_SLOP = 10;          // px: max finger travel for a hard-stop tap
+  var VMAX = 8;               // rows/second: fastest the check cursor may advance (one row per ~125 ms)
+  var GAIN = 10;              // 1/s: the cursor closes this fraction of its gap to the thumb per second (gentle easing) - capped by VMAX
+  var MINV = 1.5;             // rows/second: floor so the cursor always completes its last bit of approach
+  var DEAD = 8;               // px: thumb dead zone at the start of a swipe
+  var SMOOTH = 0.07;          // s: time constant of the scroll low-pass
+  var HALF = 0.5;             // fraction of the pad (list viewport height) that the full-list travel occupies
   var SP = null, scrollRAF = null, scrollTarget = null;
   function mainBox() { var m = $('main'); return { m: m, top: m.getBoundingClientRect().top, H: m.clientHeight, st: m.scrollTop }; }
   function rowSpans() {      // each row's top/bottom in content (scroll) coordinates
@@ -577,31 +571,42 @@
     for (var k = 0; k <= limit; k++) { if (!ST.checked[items[k].id]) { ST.checked[items[k].id] = true; changed = true; } }
     if (changed) {
       paintSwipe(); save();
-      if (curDone()) { if (bandFor !== ST.phase) { bandFor = ST.phase; showBand(); } revealTools(); }   // last row green: band + NEXT on screen before lift
+      if (curDone()) { if (bandFor !== ST.phase) { bandFor = ST.phase; showBand(); } if (!SP) revealTools(); }   // last row green: band + NEXT (the swipe mapping already keeps them on screen)
     }
   }
-  function frontierAt(y) {   // thumb screen y -> content y of the frontier
-    var yv = y - SP.top, v;
-    if (yv <= SP.L) v = SP.c0 + (yv - SP.yv0);
-    else v = SP.c0 + (SP.L - SP.yv0) + (yv - SP.L) * SP.G;
-    var spans = SP.spans, n = spans.length;
-    v = Math.max(spans[0].t, Math.min(v, spans[n - 1].b - 1));
-    var g = firstOpenGate();
-    if (g >= 0) v = Math.min(v, (spans[g].t + spans[g].b) / 2);   // never run past an unchecked hard stop
-    return v;
+  function firstUnchecked() { var it = SW.p.items; for (var i = 0; i < it.length; i++) if (!ST.checked[it[i].id]) return i; return it.length; }
+  function cAt(q) {          // row coordinate q (0..n, row i spans i..i+1) -> content y
+    var sp = SP.spans, n = sp.length; if (q >= n) return sp[n - 1].b;
+    var r = Math.max(0, Math.floor(q)); return sp[r].t + (q - r) * (sp[r].b - sp[r].t);
   }
-  function rowAtContent(v) { var s = SP.spans, best = 0; for (var i = 0; i < s.length; i++) { if (v >= s[i].t) best = i; else break; } return best; }
-  function processAt(y) {
+  function swipeFrame(ts) {
+    SP.raf = null;
     if (!SP || !SP.swipe) return;
-    var v = frontierAt(y), i = rowAtContent(v);
-    SP.v = v; SP.row = i;
-    fillTo(Math.max(i, SP.lastRow == null ? i : SP.lastRow));   // prefix fill covers every row skipped by a fast swipe; stops above an open hard stop
-    SP.lastRow = Math.max(i, SP.lastRow == null ? i : SP.lastRow);
-    if (SP.scroll) {   // keep the frontier row on the follow line: set directly on every move (tracks the finger, never lags, never moves back)
-      var m = $('main'), t = Math.min(maxScroll(), Math.max(SP.s0, v - SP.L, SP.maxSt || 0));
-      SP.maxSt = t;
-      if (Math.abs(m.scrollTop - t) >= 0.5) m.scrollTop = t;
-    }
+    var dt = Math.min(0.05, Math.max(0.001, (ts - (SP.ts || ts)) / 1000)); SP.ts = ts;
+    var k0 = SP.k0, e = SP.e, m = $('main');
+    if (e > k0) {
+      var f = Math.max(0, Math.min(1, (SP.y - SP.y0 - DEAD) / Math.max(1, SP.T - DEAD)));
+      var qRaw = k0 + f * (e - k0), gap = qRaw - SP.q;
+      var cap = SP.q < SP.qMax - 1e-6 ? VMAX * 4 : VMAX;      // re-crossing rows that are already checked may go faster
+      var step = Math.sign(gap) * Math.min(cap, Math.max(Math.abs(gap) * GAIN, MINV)) * dt;   // eases out, but always arrives (MINV floor)
+      if (Math.abs(step) > Math.abs(gap)) step = gap;
+      var nq = SP.q + step; if (SP.q < SP.qMax && nq > SP.qMax) nq = SP.qMax;
+      SP.q = nq;
+      if (SP.q > SP.qMax) {
+        SP.qMax = SP.q;
+        var last = Math.ceil(SP.qMax - 1e-9) - 1;
+        if (last >= k0) fillTo(last);
+      }
+      if (SP.g >= 0 && SP.qMax >= e - 1e-6) pulseGate(SP.g);
+      if (SP.scrollable) {   // scroll is linear in the cursor's content progress, so the list moves smoothly whatever the row heights
+        var u = SP.cEnd > SP.c0 ? Math.max(0, Math.min(1, (cAt(SP.q) - SP.c0) / (SP.cEnd - SP.c0))) : 0;
+        var tgt = SP.s0 + u * (SP.sEnd - SP.s0), cur = m.scrollTop;
+        var nxt = cur + (tgt - cur) * (1 - Math.exp(-dt / SMOOTH));   // light low-pass: no jitter
+        if (Math.abs(tgt - nxt) < 0.25) nxt = tgt;
+        if (Math.abs(nxt - cur) >= 0.05) m.scrollTop = nxt;
+      }
+    } else if (SP.g >= 0 && SP.y - SP.y0 > DEAD) pulseGate(SP.g);   // thumb moves while sitting right above an open hard stop
+    SP.raf = requestAnimationFrame(swipeFrame);
   }
   function maxScroll() { var m = $('main'); return Math.max(0, m.scrollHeight - m.clientHeight); }
   function stopScroll() { if (scrollRAF) cancelAnimationFrame(scrollRAF); scrollRAF = null; scrollTarget = null; }
@@ -636,20 +641,26 @@
       if (SP) return;
       var gateHit = gateAt(e.clientX, e.clientY), railHit = inRail(e.clientX, e.clientY) && gateHit < 0;
       SP = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: 0,
-             swipe: railHit, gate: gateHit, lastRow: null };
+             swipe: railHit, gate: gateHit };
       if (SP.swipe) {
         try { main.setPointerCapture(e.pointerId); } catch (x) {}
         var b = mainBox(), n = SW.rows.length;
         SP.top = b.top; SP.s0 = b.st; SP.spans = rowSpans();
-        SP.yv0 = e.clientY - b.top; SP.c0 = SP.yv0 + b.st;
-        SP.L = Math.max(b.H * 0.5, SP.yv0);   // v10: follow line at the vertical middle of the list
-        SP.scroll = main.scrollHeight > b.H + 1;
-        var cAtL = SP.c0 + (SP.L - SP.yv0), travel = Math.max(120, (b.H - 28) - SP.L);
-        SP.G = SP.scroll ? Math.min(4, Math.max(1, (SP.spans[n - 1].b - 2 - cAtL) / travel)) : 1;
+        SP.k0 = firstUnchecked(); SP.g = firstOpenGate(); SP.e = SP.g >= 0 ? SP.g : n;
+        SP.q = SP.qMax = SP.k0;
+        SP.T = Math.max(b.H * HALF - (e.clientY - b.top), b.H * 0.2);   // thumb travel that maps the rest of the list (to the pad's halfway line)
+        if (SP.g >= 0) SP.yEnd = b.H * 0.75;                              // open hard stop: it waits low on screen, ready to tap
+        else {
+          var tl = $('tools'), tb = tl ? tl.getBoundingClientRect().bottom - b.top + b.st : SP.spans[n - 1].b + 70;
+          SP.yEnd = Math.max(b.H * 0.45, b.H - 8 - (tb - SP.spans[n - 1].b));   // last row near the bottom, UNDO / NEXT still visible below
+        }
+        SP.scrollable = main.scrollHeight > b.H + 1;
+        SP.c0 = cAt(SP.k0); SP.cEnd = cAt(SP.e);
+        SP.sEnd = Math.max(SP.s0, Math.min(maxScroll(), SP.cEnd - SP.yEnd));   // scroll position at which the end of the range sits on its target line
         stopScroll();
         SW.rail.classList.add('active');
         snapshot();
-        processAt(e.clientY);
+        SP.ts = 0; SP.raf = requestAnimationFrame(swipeFrame);
         e.preventDefault();
       }
     });
@@ -657,16 +668,14 @@
       if (!SP || e.pointerId !== SP.id) return;
       SP.x = e.clientX; SP.y = e.clientY;
       SP.moved = Math.max(SP.moved, Math.hypot(e.clientX - SP.x0, e.clientY - SP.y0));
-      if (!SP.swipe) return;
-      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-      if (evs.length) evs.forEach(function (c) { processAt(c.clientY); }); else processAt(e.clientY);
+      return;
     });
     function end(e, cancelled) {
       if (!SP || e.pointerId !== SP.id) return;
       var p = SP; SP = null;
+      if (p.raf) cancelAnimationFrame(p.raf);
       if (SW.rail) SW.rail.classList.remove('active');
-      if (p.swipe) {
-        if (!cancelled) { SP = p; processAt(e.clientY); SP = null; }
+      if (p.swipe) {   // lifting never flushes the lagging cursor
         if (UNDO.length && JSON.stringify(UNDO[UNDO.length - 1]) === JSON.stringify(ST.checked)) UNDO.pop();   // swipe changed nothing
         afterChange();
         return;   // lifting at the end of a swipe is never a tap
@@ -678,7 +687,7 @@
     }
     main.addEventListener('pointerup', function (e) { end(e, false); });
     main.addEventListener('pointercancel', function (e) { end(e, true); });
-    window.addEventListener('resize', function () { paintSwipe(); sizeSpacer(); });
+    window.addEventListener('resize', function () { paintSwipe(); });
   })();
 
   /* ---------- boot ---------- */
@@ -703,7 +712,7 @@
     render();
     window.__da40 = { state: function () { return JSON.parse(JSON.stringify(ST)); }, undo: function () { return UNDO.length; },
       hardStops: function () { return { listed: HARD_STOPS.length, found: HS_FOUND.slice() }; },
-      swipe: function () { return SP && SP.swipe ? { row: SP.row, v: SP.v, L: SP.L, st: $('main').scrollTop, H: $('main').clientHeight } : null; } };
+      swipe: function () { return SP && SP.swipe ? { q: SP.q, qMax: SP.qMax, k0: SP.k0, e: SP.e, st: $('main').scrollTop, H: $('main').clientHeight } : null; } };
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
     var lock = function () { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} };
     lock(); document.addEventListener('visibilitychange', lock);
