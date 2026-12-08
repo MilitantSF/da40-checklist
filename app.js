@@ -16,35 +16,22 @@
   var PICK = '__engine_start__';
   // v9: hard stops. Each row below is matched by section + exact paper text and gets the BAT MASTER treatment:
   // a swipe stops on the row above it, the row shakes amber (TAP TO CONFIRM), only a clean tap checks it, CHECK ALL skips it.
+  // v10: 9 hard stops (Steven's correction: 23 -> 9). Matched by section + exact paper text.
   var HARD_STOPS = [
-    ['cabin_inspection', 'FLIGHT CONTROL LOCK', 'REMOVE & STOW'],
-    ['cabin_inspection', 'IGNITION', 'OFF, KEY REMOVED'],
-    ['left_wing_inspection', 'TANK DRAIN PORT', 'SUMP, CK PROPER FUEL'],
-    ['right_wing_inspection', 'TANK DRAIN PORT', 'SUMP, CK PROPER FUEL'],
-    ['nose_engine_inspection', 'GASCOLATOR', 'SUMP/CK FOR CONTAINMENTS'],
     ['before_engine_start', 'BAT MASTER SWITCH', 'ON'],
-    ['before_engine_start', 'FUEL TANK SELECTOR', 'SET FULLEST TANK'],
-    ['when_engine_starts', 'OIL PRESSURE', 'GREEN ARC W/IN 15 SEC'],
     ['when_engine_starts', 'ALTERNATOR SWITCH', 'ON'],
     ['when_engine_starts', 'AVIONICS MASTER', 'ON'],
     ['before_taxi', 'FLAPS', 'T/O'],
     ['before_taxi', 'ATIS/WX', 'OBTAIN'],
-    ['runup_position_a_c_into_wind_if_possible', 'FUEL SELECTOR', 'FULLEST TANK'],
-    ['runup_position_a_c_into_wind_if_possible', 'MAGNETO CHECK', 'L-BOTH-R-BOTH'],
-    ['before_takeoff', 'MIXTURE', "RICH, IF < 5000' DA"],
-    ['before_takeoff', 'FLAPS', 'T/O'],
-    ['before_takeoff', 'ELECTRIC FUEL PUMP', 'CHECK ON'],
     ['climb_above_pattern_altitude', 'PROP LEVER', '2400 RPM'],
-    ['before_maneuvering', 'CLEARING TURNS', 'PERFORM'],
     ['descent_approach', 'ATIS/WX', 'OBTAIN'],
-    ['before_landing', 'FUEL SELECTOR', 'FULLEST TANK'],
     ['engine_shutdown', 'AVIONICS MASTER SWITCH', 'OFF'],
     ['engine_shutdown', 'IGNITION SWITCH', 'OFF, REMOVE KEY']
   ];
+
   var HS_FOUND = [];          // filled at boot: one entry per HARD_STOPS row that matched exactly one item
-  // CHECK ALL (bottom of CABIN INSPECTION and BEFORE ENGINE START): checks every row except the hard stops.
-  var CHECKALL = { cabin_inspection: 1, before_engine_start: 1 };
-  var CHECKALL_LABEL = 'CHECK ALL EXCEPT TAP TO CONFIRM';
+  // v10: CHECK ALL at the bottom of every PRE-FLIGHT checklist page; checks every row except the hard stops.
+  function checkAllLabel(p) { return gatesOf(p).length ? 'CHECK ALL EXCEPT TAP TO CONFIRM' : 'CHECK ALL'; }
   var ADVANCE_DELAY = 1000;  // green "<SECTION> COMPLETE" band shows ~1 s (v9: no automatic slide; NEXT advances)
   var advTimer = null, bandTimer = null, navTok = 0;
   // v8: six phases in the PHASES list; each holds the original paper headings as sections that advance one at a time.
@@ -62,6 +49,7 @@
   ];
   var LOCK_GROUP = 3;        // reaching phase 4 (BEFORE TAKEOFF – CLIMB) locks phases 1-3
   // v9: every checklist in all six phases uses the swipe rail (the engine-start picker is not a checklist).
+  var CHECKALL = {}; GROUPS[0].sections.forEach(function (x) { CHECKALL[x] = 1; });
   var SWIPE_SECTIONS = []; GROUPS.forEach(function (g) { g.sections.forEach(function (s) { if (s !== PICK) SWIPE_SECTIONS.push(s); }); });
   var UNDO = [];             // snapshots of ST.checked for the swipe sections (in memory only; cleared on section change)
   var transitioning = false;
@@ -322,7 +310,7 @@
       (p.notes || []).forEach(function (n) { h += noteHtml(n, 'pnote'); });
       // bottom of the checklist: UNDO, CHECK ALL (Cabin / Before Engine Start only), NEXT (only when every row is green)
       h += '<div class="tools" id="tools"><button class="undo" id="undoBtn" data-act="undo">\u21B6 UNDO</button>' +
-        (CHECKALL[p.id] ? '<button class="group" id="checkAllBtn" data-act="checkAll">' + esc(CHECKALL_LABEL) + '</button>' : '') +
+        (CHECKALL[p.id] ? '<button class="group" id="checkAllBtn" data-act="checkAll">' + esc(checkAllLabel(p)) + '</button>' : '') +
         '<button class="next" id="nextBtn" data-act="next" hidden>' + esc(nextLabel(p.id)) + '</button></div>';
     } else if (p) {
       p.items.forEach(function (it) { h += itemHtml(it); });
@@ -348,7 +336,7 @@
     if (sh <= H + 1) return;
     var last = SW.rows[SW.rows.length - 1];
     var lastTop = last.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
-    var need = Math.ceil(lastTop - H * 0.3 + H - sh);
+    var need = Math.ceil(lastTop - H * 0.5 + H - sh);
     if (need > 0) sp.style.height = need + 'px';
   }
   function paintSwipe() {
@@ -654,7 +642,7 @@
         var b = mainBox(), n = SW.rows.length;
         SP.top = b.top; SP.s0 = b.st; SP.spans = rowSpans();
         SP.yv0 = e.clientY - b.top; SP.c0 = SP.yv0 + b.st;
-        SP.L = Math.max(b.H * 0.3, SP.yv0);   // follow line: 30% down the list, inside the top third
+        SP.L = Math.max(b.H * 0.5, SP.yv0);   // v10: follow line at the vertical middle of the list
         SP.scroll = main.scrollHeight > b.H + 1;
         var cAtL = SP.c0 + (SP.L - SP.yv0), travel = Math.max(120, (b.H - 28) - SP.L);
         SP.G = SP.scroll ? Math.min(4, Math.max(1, (SP.spans[n - 1].b - 2 - cAtL) / travel)) : 1;
