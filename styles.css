@@ -191,10 +191,26 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .item .txt{align-items:center;text-align:center}
 .item .sub,.item .note{text-align:center}
 
-/* narrow iPhones (e.g. 375pt): tighter header spacing so PHASES | EMERGENCY | NIGHT MODE | NEW FLIGHT fit */
+/* v9 header: EMERGENCY left (current size) | gap | NEW FLIGHT, PHASES, NIGHT MODE right-aligned, uniform size */
+.hgrp{margin-left:auto;padding-left:12px;display:flex;gap:6px}
+.hgrp .hbtn{width:64px;min-width:0;padding:0 2px;line-height:1.15}
+
+/* v9: NEXT button beside UNDO (shown only when every row is green) */
+.tools .next{flex:1;min-height:58px;border:3px solid var(--done);border-radius:14px;background:var(--done);color:#fff;
+  font-weight:900;font-size:16px;line-height:1.15;padding:4px 10px;letter-spacing:.02em}
+.app[data-theme="night"] .tools .next{color:#04140a}
+.tools .next[hidden],.tools .group[hidden]{display:none}
+.spacer{height:0}
+/* hard-stop rows: an item NOTE runs full width under the line (keeps the item text from being squeezed) */
+.srow.gate{flex-wrap:wrap}
+.srow.gate .ln{flex:1 1 0}
+.srow.gate .gnotes{flex:1 0 100%;order:3}
+.srow.gate .gnotes .note{text-align:center;margin-top:2px}
+
+/* narrow iPhones (e.g. 375pt): tighter header spacing */
 @media (max-width:389px){
   .hdr{padding-left:6px;padding-right:6px}
-  .hrow{gap:6px}
   .em-btn{font-size:19px;padding:0 8px}
-  .hbtn{padding:0 4px}
+  .hgrp{padding-left:8px;gap:5px}
+  .hgrp .hbtn{width:60px}
 }
