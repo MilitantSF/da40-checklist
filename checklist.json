@@ -2999,8 +2999,7 @@
     "procedures": [
      "fire_start",
      "fire_flight",
-     "elec_fire",
-     "emergency_descent"
+     "elec_fire"
     ]
    },
    {

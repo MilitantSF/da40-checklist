@@ -1,5 +1,5 @@
 // Cache-first service worker: after the first load the whole app works offline.
-const VERSION = 'da40-v12';
+const VERSION = 'da40-v13';
 const ASSETS = ['./', 'index.html', 'app.js', 'styles.css', 'checklist.json', 'manifest.webmanifest',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

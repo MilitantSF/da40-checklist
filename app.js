@@ -3,7 +3,7 @@
   'use strict';
   var KEY = 'da40.state.v2';
   var DATA = null, ST = null;
-  var ui = { sheet: null, emerg: null, emCat: null, emDone: {}, confirm: null };
+  var ui = { sheet: null, emerg: null, emCat: null, emFrom: null, emDone: {}, emUndo: {}, emScroll: {}, confirm: null };
   var hold = { timer: null, raf: null, start: 0 };
   var HOLD_MS = 1500;
   // Reset patterns (wireframe): button on a phase -> confirm screen -> restart from target phase
@@ -119,8 +119,9 @@
 
   /* ---------- undo (swipe, CHECK ALL, BAT MASTER tap) ---------- */
   function snapshot() {
-    UNDO.push(JSON.parse(JSON.stringify(ST.checked)));
-    if (UNDO.length > 30) UNDO.shift();
+    var ul = UL();
+    ul.push(JSON.parse(JSON.stringify(CK())));
+    if (ul.length > 30) ul.shift();
   }
   function undoLast() {
     if (!UNDO.length || transitioning) return;
@@ -287,10 +288,14 @@
       '</div></div>' +
       '<div class="ttl"><div class="n">' + esc(title) + '</div></div>';
   }
-  var SW = { p: null, rows: [], rail: null, gates: [] };   // swipe-section DOM refs (rebuilt on every render)
+  var SW = { p: null, rows: [], rail: null, gates: [] };   // swipe-section DOM refs (rebuilt on every render); SW.em = the open emergency checklist
+  // The swipe engine runs on either a normal swipe section (#main, ST.checked, UNDO) or an open emergency checklist (#emerg .eb, ui.emDone, ui.emUndo).
+  function CK() { return SW.em ? (ui.emDone[ui.emerg] || (ui.emDone[ui.emerg] = {})) : ST.checked; }
+  function UL() { return SW.em ? (ui.emUndo[ui.emerg] || (ui.emUndo[ui.emerg] = [])) : UNDO; }
+  function scroller() { return SW.em ? document.querySelector('#emerg .eb') : $('main'); }
   function gatesOf(p) { var out = []; p.items.forEach(function (it, i) { if (it.hardStop) out.push(i); }); return out; }
   function isGate(i) { return SW.gates.indexOf(i) >= 0; }
-  function firstOpenGate() { for (var k = 0; k < SW.gates.length; k++) if (!ST.checked[SW.p.items[SW.gates[k]].id]) return SW.gates[k]; return -1; }
+  function firstOpenGate() { for (var k = 0; k < SW.gates.length; k++) if (!CK()[SW.p.items[SW.gates[k]].id]) return SW.gates[k]; return -1; }
   function renderMain() {
     var main = $('main'), keep = main.dataset.sec === ST.phase ? main.scrollTop : 0, h = '', p = curPhase();
     var swipe = ST.phase !== PICK && !!p && isSwipeSection(p.id);
@@ -330,19 +335,20 @@
     if (!SW.p || !SW.rail) return;
     var p = SW.p, n = p.items.length, rows = SW.rows;
     rows.forEach(function (r, i) {
-      var d = !!ST.checked[p.items[i].id];
+      var d = !!CK()[p.items[i].id];
       r.classList.toggle('done', d);
       if (isGate(i)) { r.setAttribute('aria-pressed', d); r.querySelector('.chk').textContent = d ? '\u2713' : ''; r.querySelector('.tag').style.visibility = d ? 'hidden' : ''; if (d) r.classList.remove('armed'); }
     });
     var last = rows[n - 1];
-    SW.rail.style.height = (last.offsetTop + last.offsetHeight) + 'px';
+    SW.rail.style.height = (SW.em ? SW.rail.parentNode.offsetHeight : last.offsetTop + last.offsetHeight) + 'px';
     Array.prototype.forEach.call(SW.rail.querySelectorAll('.brk'), function (b) {
       var g = +b.dataset.g; b.style.top = (rows[g].offsetTop - 3) + 'px'; b.style.height = (rows[g].offsetHeight + 6) + 'px';
     });
-    var k = 0; while (k < n && ST.checked[p.items[k].id]) k++;
+    var k = 0; while (k < n && CK()[p.items[k].id]) k++;
     var fill = SW.rail.querySelector('.fill');
     fill.style.height = (k === 0 ? 0 : rows[k - 1].offsetTop + rows[k - 1].offsetHeight) + 'px';
     fill.classList.toggle('on', k > 0);
+    if (SW.em) { var eu = $('emUndoBtn'); if (eu) eu.disabled = !UL().length; return; }
     var covered = true;
     for (var i = 0; i < n; i++) if (!isGate(i) && !ST.checked[p.items[i].id]) covered = false;
     var ca = $('checkAllBtn'); if (ca) ca.hidden = covered;
@@ -467,42 +473,60 @@
 
   /* ---------- emergency ---------- */
   function proc(id) { var p = DATA.emergency.procedures; for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return null; }
+  var DESCENT_ID = 'emergency_descent', DESCENT_RE = /EMERG(ENCY)?\.? DESCENT/i;
+  function leaveEmSwipe() { if (SW.em) { SW = { p: null, rows: [], rail: null, gates: [] }; renderMain(); } }   // hand the swipe engine back to the normal checklist
+  function stepCallsDescent(s) { return DESCENT_RE.test([s.item, s.action, s.text].join(' ')); }
   function renderEmerg() {
     var el = $('emerg');
-    if (!ui.emerg) { el.hidden = true; el.innerHTML = ''; return; }
+    if (!ui.emerg) { el.hidden = true; el.innerHTML = ''; leaveEmSwipe(); return; }
     el.hidden = false;
-    var h, cats = DATA.emergency.categories;
+    var h, cats = DATA.emergency.categories, swipe = null;
     if (ui.emerg === 'list') {
+      leaveEmSwipe();
       h = '<div class="eh"><button class="back" data-act="emClose">BACK TO<br>CHECKLIST</button><h1>EMERGENCY PROCEDURES</h1></div><div class="eb">';
-      var ia = DATA.emergency.immediate.map(proc);
-      ia.forEach(function (p) { h += '<button class="pbtn" data-act="emOpen" data-id="' + p.id + '" data-cat="">' + esc(p.ia.title) + '</button>'; });
-      h += '<div class="esep"></div>';
       cats.forEach(function (c, ci) { h += '<button class="pbtn cat" data-act="emCat" data-ci="' + ci + '"><span>' + esc(c.name) + '</span><span class="chev">›</span></button>'; });
       h += '</div>';
     } else if (ui.emerg === 'cat') {
+      leaveEmSwipe();
       var c = cats[ui.emCat];
       h = '<div class="eh"><button class="back" data-act="emClose">BACK TO<br>CHECKLIST</button><h1>' + esc(c.name) + '</h1></div><div class="eb">';
       h += '<button class="pbtn" data-act="emList">‹ EMERGENCY PROCEDURES</button>';
-      c.procedures.forEach(function (id) { h += '<button class="pbtn" data-act="emOpen" data-id="' + id + '" data-cat="' + ui.emCat + '">' + esc(proc(id).title) + '</button>'; });
+      c.procedures.forEach(function (id) { h += '<button class="pbtn" data-act="emOpen" data-id="' + id + '">' + esc(proc(id).title) + '</button>'; });
       h += '</div>';
     } else {
-      var p = proc(ui.emerg), n = 0;
-      h = '<div class="eh"><button class="back" data-act="emClose">BACK TO<br>CHECKLIST</button><h1>' + esc(p.title) + '</h1></div><div class="eb">';
-      h += ui.emCat === null ? '<button class="pbtn" data-act="emList">‹ EMERGENCY PROCEDURES</button>' : '<button class="pbtn" data-act="emCat" data-ci="' + ui.emCat + '">‹ ' + esc(cats[ui.emCat].name) + '</button>';
+      // an emergency checklist: same right-edge swipe rail, thumb-mapped scroll and UNDO as the normal swipe pages
+      var p = proc(ui.emerg), items = [], rows = '';
+      var canSwipe = p.steps.some(function (s) { return s.t === 'step'; });   // reference-only pages (no checkable step) get no rail / UNDO
+      h = '<div class="eh"><button class="back" data-act="emClose">BACK TO<br>CHECKLIST</button><h1>' + esc(p.title) + '</h1></div><div class="eb' + (canSwipe ? ' swipe' : '') + '">';
+      h += ui.emFrom ? '<button class="pbtn" data-act="emBack">‹ ' + esc(proc(ui.emFrom).title) + '</button>'
+        : '<button class="pbtn" data-act="emCat" data-ci="' + ui.emCat + '">‹ ' + esc(cats[ui.emCat].name) + '</button>';
       if (p.ia) h += '<div class="iabox">' + p.ia.items.map(function (x) { return '<div class="r"><span>' + esc(x.item) + '</span><span>' + esc(x.action || '') + '</span></div>'; }).join('') + '</div>';
       p.steps.forEach(function (s, i) {
         if (s.t === 'step') {
-          n++; var k = p.id + ':' + i, d = ui.emDone[k];
-          h += '<button class="step' + (d ? ' done' : '') + '" data-act="emStep" data-k="' + k + '"><span class="num">' + n + '</span><span class="body"><span class="i">' + esc(s.item) + '</span>' + (s.action ? '<span class="a">' + esc(s.action) + '</span>' : '') +
-            (s.sub || []).map(function (x) { return '<span class="sub">' + esc(x.t) + (x.a ? ' <b>' + esc(x.a) + '</b>' : '') + '</span>'; }).join('') + '</span></button>';
-        } else if (s.t === 'cond') h += '<div class="cond">' + esc(s.text) + '</div>';
-        else if (s.t === 'note') h += noteHtml({ k: s.k, text: s.text, t: s.text }, 'pnote');
-        else if (s.t === 'ref') h += '<div class="reftxt">' + esc(s.text) + '</div>';
-        else h += '<div class="plain">' + esc(s.text) + '</div>';
+          var it = { id: p.id + ':' + i, item: s.item, action: s.action, sub: s.sub };
+          rows += '<div class="srow" role="button" data-i="' + items.length + '" data-act="emStep" data-k="' + it.id + '">' + swipeLine(it, true) + '</div>';
+          items.push(it);
+        } else if (s.t === 'cond') rows += '<div class="cond">' + esc(s.text) + '</div>';
+        else if (s.t === 'note') rows += noteHtml({ k: s.k, text: s.text, t: s.text }, 'pnote');
+        else if (s.t === 'ref') rows += '<div class="reftxt">' + esc(s.text) + '</div>';
+        else rows += '<div class="plain">' + esc(s.text) + '</div>';
+        if (p.id !== DESCENT_ID && stepCallsDescent(s)) rows += '<button class="descbtn" data-act="emDesc">EMERGENCY DESCENT</button>';   // under any line that calls for an emergency descent
       });
+      if (canSwipe) {
+        h += '<div class="rows" id="erows">' + rows + '<div class="rail" id="erail" aria-hidden="true"><div class="fill"></div><div class="lbl">SWIPE</div></div></div>';
+        h += '<div class="tools" id="etools"><button class="undo" id="emUndoBtn" data-act="emUndo">\u21B6 UNDO</button></div>';
+        swipe = items;
+      } else h += rows;
       h += '</div>';
     }
     el.innerHTML = h;
+    if (!swipe) leaveEmSwipe();
+    if (swipe) {
+      var eb = el.querySelector('.eb');
+      SW = { p: { items: swipe }, rows: Array.prototype.slice.call(el.querySelectorAll('.srow')), rail: $('erail'), gates: [], em: true };
+      eb.scrollTop = ui.emScroll[ui.emerg] || 0; ui.emScroll[ui.emerg] = 0;
+      paintSwipe();
+    }
   }
 
   function render() {
@@ -528,12 +552,18 @@
       case 'phases': ui.sheet = 'phases'; renderSheet(); break;
       case 'closeSheet': ui.sheet = null; renderSheet(); break;
       case 'night': ST.prefs.theme = ST.prefs.theme === 'night' ? 'day' : 'night'; save(); render(); break;
-      case 'emerg': ui.emerg = 'list'; ui.emCat = null; renderEmerg(); break;
-      case 'emClose': ui.emerg = null; ui.emCat = null; ui.emDone = {}; renderEmerg(); break;
-      case 'emList': ui.emerg = 'list'; ui.emCat = null; renderEmerg(); break;
-      case 'emCat': ui.emerg = 'cat'; ui.emCat = +t.dataset.ci; ui.emDone = {}; renderEmerg(); break;
-      case 'emOpen': ui.emerg = id; ui.emCat = t.dataset.cat === '' ? null : +t.dataset.cat; ui.emDone = {}; renderEmerg(); break;
-      case 'emStep': (function () { var eb = document.querySelector('#emerg .eb'), y = eb.scrollTop; ui.emDone[t.dataset.k] = !ui.emDone[t.dataset.k]; renderEmerg(); document.querySelector('#emerg .eb').scrollTop = y; })(); break;
+      case 'emerg': ui.emerg = 'list'; ui.emCat = null; ui.emFrom = null; renderEmerg(); break;
+      case 'emClose': ui.emerg = null; ui.emCat = null; ui.emFrom = null; ui.emDone = {}; ui.emUndo = {}; ui.emScroll = {}; renderEmerg(); break;
+      case 'emList': ui.emerg = 'list'; ui.emCat = null; ui.emFrom = null; renderEmerg(); break;
+      case 'emCat': ui.emerg = 'cat'; ui.emCat = +t.dataset.ci; ui.emFrom = null; renderEmerg(); break;
+      case 'emOpen': ui.emerg = id; ui.emFrom = null; ui.emDone[id] = {}; ui.emUndo[id] = []; renderEmerg(); break;   // opened from the category list: always fresh
+      case 'emDesc': (function () {   // descent button inside a checklist: remember where we came from (its checks and scroll position are kept)
+        var eb = document.querySelector('#emerg .eb'); ui.emScroll[ui.emerg] = eb ? eb.scrollTop : 0;
+        ui.emFrom = ui.emerg; ui.emerg = DESCENT_ID; ui.emDone[DESCENT_ID] = {}; ui.emUndo[DESCENT_ID] = []; renderEmerg();
+      })(); break;
+      case 'emBack': ui.emerg = ui.emFrom; ui.emFrom = null; renderEmerg(); break;
+      case 'emStep': (function () { var ck = CK(), k = t.dataset.k; if (ck[k]) delete ck[k]; else ck[k] = true; paintSwipe(); })(); break;
+      case 'emUndo': (function () { var ul = UL(); if (!ul.length) return; ui.emDone[ui.emerg] = ul.pop(); paintSwipe(); })(); break;
     }
   });
 
@@ -551,10 +581,12 @@
   var SMOOTH = 0.07;          // s: time constant of the scroll low-pass
   var HALF = 0.5;             // fraction of the pad (list viewport height) that the full-list travel occupies
   var SP = null, scrollRAF = null, scrollTarget = null;
-  function mainBox() { var m = $('main'); return { m: m, top: m.getBoundingClientRect().top, H: m.clientHeight, st: m.scrollTop }; }
+  function mainBox() { var m = scroller(); return { m: m, top: m.getBoundingClientRect().top, H: m.clientHeight, st: m.scrollTop }; }
   function rowSpans() {      // each row's top/bottom in content (scroll) coordinates
     var b = mainBox();
-    return SW.rows.map(function (r) { var x = r.getBoundingClientRect(); return { t: x.top - b.top + b.st, b: x.bottom - b.top + b.st }; });
+    var sp = SW.rows.map(function (r) { var x = r.getBoundingClientRect(); return { t: x.top - b.top + b.st, b: x.bottom - b.top + b.st }; });
+    if (SW.em) for (var i = 0; i + 1 < sp.length; i++) sp[i].b = Math.max(sp[i].b, sp[i + 1].t);   // note / condition lines between rows belong to the row above them
+    return sp;
   }
   function inRail(x, y) { if (!SW.rail) return false; var r = SW.rail.getBoundingClientRect(); return x >= r.left && x <= r.right + 1 && y >= r.top && y <= r.bottom; }
   function gateAt(x, y) {
@@ -566,7 +598,7 @@
   }
   var lastPulse = {};
   function pulseGate(g) {
-    if (g < 0 || ST.checked[SW.p.items[g].id]) return;
+    if (g < 0 || CK()[SW.p.items[g].id]) return;
     var now = performance.now();
     if (lastPulse[g] && now - lastPulse[g] < 1400) return;   // let the shake finish instead of restarting it every move
     lastPulse[g] = now;
@@ -576,13 +608,16 @@
   function fillTo(i) {
     var g = firstOpenGate(), items = SW.p.items, changed = false, limit = i;
     if (g >= 0 && i >= g) { limit = g - 1; pulseGate(g); }
-    for (var k = 0; k <= limit; k++) { if (!ST.checked[items[k].id]) { ST.checked[items[k].id] = true; changed = true; } }
+    var ck = CK();
+    for (var k = 0; k <= limit; k++) { if (!ck[items[k].id]) { ck[items[k].id] = true; changed = true; } }
     if (changed) {
-      paintSwipe(); save();
+      paintSwipe();
+      if (SW.em) return;   // emergency checklists: no band, no NEXT, nothing saved
+      save();
       if (curDone()) { if (bandFor !== ST.phase) { bandFor = ST.phase; showBand(); } if (!SP) revealTools(); }   // last row green: band + NEXT (the swipe mapping already keeps them on screen)
     }
   }
-  function firstUnchecked() { var it = SW.p.items; for (var i = 0; i < it.length; i++) if (!ST.checked[it[i].id]) return i; return it.length; }
+  function firstUnchecked() { var it = SW.p.items, ck = CK(); for (var i = 0; i < it.length; i++) if (!ck[it[i].id]) return i; return it.length; }
   function cAt(q) {          // row coordinate q (0..n, row i spans i..i+1) -> content y
     var sp = SP.spans, n = sp.length; if (q >= n) return sp[n - 1].b;
     var r = Math.max(0, Math.floor(q)); return sp[r].t + (q - r) * (sp[r].b - sp[r].t);
@@ -591,7 +626,7 @@
     SP.raf = null;
     if (!SP || !SP.swipe) return;
     var dt = Math.min(0.05, Math.max(0.001, (ts - (SP.ts || ts)) / 1000)); SP.ts = ts;
-    var k0 = SP.k0, e = SP.e, m = $('main');
+    var k0 = SP.k0, e = SP.e, m = scroller();
     if (e > k0) {
       var f = Math.max(0, Math.min(1, (SP.y - SP.y0 - DEAD) / Math.max(1, SP.T - DEAD)));
       var qRaw = k0 + f * (e - k0), gap = qRaw - SP.q;
@@ -616,7 +651,7 @@
     } else if (SP.g >= 0 && SP.y - SP.y0 > DEAD) pulseGate(SP.g);   // thumb moves while sitting right above an open hard stop
     SP.raf = requestAnimationFrame(swipeFrame);
   }
-  function maxScroll() { var m = $('main'); return Math.max(0, m.scrollHeight - m.clientHeight); }
+  function maxScroll() { var m = scroller(); return Math.max(0, m.scrollHeight - m.clientHeight); }
   function stopScroll() { if (scrollRAF) cancelAnimationFrame(scrollRAF); scrollRAF = null; scrollTarget = null; }
   function scrollToward(t) {
     scrollTarget = Math.max(0, Math.min(t, maxScroll()));
@@ -624,7 +659,7 @@
   }
   function scrollStep() {     // smooth, monotonic easing toward the target (no overshoot, no jitter)
     scrollRAF = null;
-    var m = $('main'); if (scrollTarget == null || !m) return;
+    var m = scroller(); if (scrollTarget == null || !m) return;
     var d = scrollTarget - m.scrollTop;
     if (Math.abs(d) < 0.75) { m.scrollTop = scrollTarget; if (!SP) scrollTarget = null; return; }
     m.scrollTop += Math.abs(d) < 32 ? d : d * 0.6;
@@ -632,7 +667,7 @@
   }
   // On completion make sure UNDO / NEXT are on screen (keeps the last row in view when possible).
   function revealTools() {
-    var tl = $('tools'), m = $('main'); if (!tl || !m) return;
+    var tl = $(SW.em ? 'etools' : 'tools'), m = scroller(); if (!tl || !m) return;
     var b = mainBox(), r = tl.getBoundingClientRect();
     var bottom = r.bottom - b.top + b.st + 8;
     if (bottom > b.st + b.H) {
@@ -642,27 +677,27 @@
       scrollToward(Math.max(scrollTarget == null ? b.st : scrollTarget, t));
     }
   }
-  (function bindSwipe() {
-    var main = $('main');
+  function bindSwipe(main, em) {   // main: the element that receives the rail's pointer events (#main, or #emerg for emergency checklists)
     main.addEventListener('pointerdown', function (e) {
-      if (!SW.p || transitioning || ui.sheet || ui.emerg) return;
+      if (!SW.p || !!SW.em !== em || transitioning || ui.sheet || (!em && ui.emerg)) return;
       if (SP) return;
       var gateHit = gateAt(e.clientX, e.clientY), railHit = inRail(e.clientX, e.clientY) && gateHit < 0;
       SP = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: 0,
              swipe: railHit, gate: gateHit };
       if (SP.swipe) {
         try { main.setPointerCapture(e.pointerId); } catch (x) {}
-        var b = mainBox(), n = SW.rows.length;
+        var b = mainBox(), n = SW.rows.length, sc = scroller();
         SP.top = b.top; SP.s0 = b.st; SP.spans = rowSpans();
         SP.k0 = firstUnchecked(); SP.g = firstOpenGate(); SP.e = SP.g >= 0 ? SP.g : n;
         SP.q = SP.qMax = SP.k0;
-        SP.T = Math.max(b.H * HALF - (e.clientY - b.top), b.H * 0.2);   // thumb travel that maps the rest of the list (to the pad's halfway line)
+        var padTop = SW.em ? Math.max(b.top, SW.rail.getBoundingClientRect().top) : b.top, padH = b.top + b.H - padTop;   // the pad = the rail's visible part (normal pages: the whole list viewport, exactly as v11; emergency: the rail starts below the memory box)
+        SP.T = Math.max(padH * HALF - (e.clientY - padTop), padH * 0.2);   // thumb travel that maps the rest of the list (to the pad's halfway line)
         if (SP.g >= 0) SP.yEnd = b.H * 0.75;                              // open hard stop: it waits low on screen, ready to tap
         else {
-          var tl = $('tools'), tb = tl ? tl.getBoundingClientRect().bottom - b.top + b.st : SP.spans[n - 1].b + 70;
+          var tl = $(em ? 'etools' : 'tools'), tb = tl ? tl.getBoundingClientRect().bottom - b.top + b.st : SP.spans[n - 1].b + 70;
           SP.yEnd = Math.max(b.H * 0.45, b.H - 8 - (tb - SP.spans[n - 1].b));   // last row near the bottom, UNDO / NEXT still visible below
         }
-        SP.scrollable = main.scrollHeight > b.H + 1;
+        SP.scrollable = sc.scrollHeight > b.H + 1;
         SP.c0 = cAt(SP.k0); SP.cEnd = cAt(SP.e);
         SP.sEnd = Math.max(SP.s0, Math.min(maxScroll(), SP.cEnd - SP.yEnd));   // scroll position at which the end of the range sits on its target line
         stopScroll();
@@ -684,8 +719,9 @@
       if (p.raf) cancelAnimationFrame(p.raf);
       if (SW.rail) SW.rail.classList.remove('active');
       if (p.swipe) {   // lifting never flushes the lagging cursor
-        if (UNDO.length && JSON.stringify(UNDO[UNDO.length - 1]) === JSON.stringify(ST.checked)) UNDO.pop();   // swipe changed nothing
-        afterChange();
+        var ul = UL();
+        if (ul.length && JSON.stringify(ul[ul.length - 1]) === JSON.stringify(CK())) ul.pop();   // swipe changed nothing
+        if (SW.em) paintSwipe(); else afterChange();
         return;   // lifting at the end of a swipe is never a tap
       }
       if (!cancelled && p.gate >= 0 && p.moved < TAP_SLOP && gateAt(e.clientX, e.clientY) === p.gate && SW.p) {
@@ -695,8 +731,10 @@
     }
     main.addEventListener('pointerup', function (e) { end(e, false); });
     main.addEventListener('pointercancel', function (e) { end(e, true); });
-    window.addEventListener('resize', function () { paintSwipe(); });
-  })();
+  }
+  bindSwipe($('main'), false);
+  bindSwipe($('emerg'), true);
+  window.addEventListener('resize', function () { paintSwipe(); });
 
   /* ---------- boot ---------- */
   function markHardStops() {
@@ -720,7 +758,7 @@
     render();
     window.__da40 = { state: function () { return JSON.parse(JSON.stringify(ST)); }, undo: function () { return UNDO.length; },
       hardStops: function () { return { listed: HARD_STOPS.length, found: HS_FOUND.slice() }; },
-      swipe: function () { return SP && SP.swipe ? { q: SP.q, qMax: SP.qMax, k0: SP.k0, e: SP.e, st: $('main').scrollTop, H: $('main').clientHeight } : null; } };
+      swipe: function () { return SP && SP.swipe ? { q: SP.q, qMax: SP.qMax, k0: SP.k0, e: SP.e, st: scroller().scrollTop, H: scroller().clientHeight } : null; } };
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
     var lock = function () { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} };
     lock(); document.addEventListener('visibilitychange', lock);

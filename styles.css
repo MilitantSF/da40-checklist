@@ -71,7 +71,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pbtn{width:100%;min-height:60px;margin-bottom:8px;border:3px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;font-size:17px;text-align:left;background:var(--card)}
 .pbtn.cat{display:flex;align-items:center;justify-content:space-between;min-height:64px;font-size:19px}
 .pbtn .chev{font-size:30px;line-height:1;font-weight:900}
-.esep{height:3px;margin:6px 0 14px;background:var(--line);border-radius:2px}
 .iabox{border:3px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:12px}
 .iabox .r{display:flex;justify-content:space-between;gap:12px;font-size:18px;font-weight:800;padding:6px 0;border-bottom:2px dotted var(--line)}
 .iabox .r:last-child{border-bottom:0}
@@ -216,3 +215,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .hgrp{padding-left:8px;gap:5px}
   .hgrp .hbtn{width:60px}
 }
+
+/* v13: emergency checklists use the same swipe rail, rows and UNDO as the normal pages */
+.eb.swipe{padding:0 0 14px;touch-action:pan-y}
+.eb.swipe > .pbtn{width:calc(100% - 20px);margin:10px 10px 8px}
+.eb.swipe .iabox{margin:0 10px 12px}
+.eb.swipe .rows > .cond,.eb.swipe .rows > .pnote,.eb.swipe .rows > .reftxt,.eb.swipe .rows > .plain,.eb.swipe .rows > .descbtn{margin-left:10px;margin-right:calc(var(--rail-w) + 10px)}
+.eb.swipe .rows > .pnote{margin-top:6px;margin-bottom:8px}
+.eb.swipe .tools{padding-right:calc(var(--rail-w) + 10px)}
+.descbtn{display:block;width:calc(100% - var(--rail-w) - 20px);min-height:62px;margin-top:4px;margin-bottom:10px;border:3px solid var(--em-fg);border-radius:14px;background:var(--em);color:var(--em-fg);font-weight:900;font-size:20px;letter-spacing:.03em}
