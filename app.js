@@ -3,7 +3,7 @@
   'use strict';
   var KEY = 'da40.state.v2';
   var DATA = null, ST = null;
-  var ui = { sheet: null, emerg: null, emDone: {}, confirm: null };
+  var ui = { sheet: null, emerg: null, emCat: null, emDone: {}, confirm: null };
   var hold = { timer: null, raf: null, start: 0 };
   var HOLD_MS = 1500;
   // Reset patterns (wireframe): button on a phase -> confirm screen -> restart from target phase
@@ -471,17 +471,24 @@
     var el = $('emerg');
     if (!ui.emerg) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
-    var h, list = DATA.emergency.procedures;
+    var h, cats = DATA.emergency.categories;
     if (ui.emerg === 'list') {
       h = '<div class="eh"><button class="back" data-act="emClose">BACK TO<br>CHECKLIST</button><h1>EMERGENCY PROCEDURES</h1></div><div class="eb">';
       var ia = DATA.emergency.immediate.map(proc);
-      ia.forEach(function (p) { h += '<button class="pbtn" data-act="emOpen" data-id="' + p.id + '">' + esc(p.ia.title) + '</button>'; });
-      list.forEach(function (p) { if (ia.indexOf(p) < 0) h += '<button class="pbtn" data-act="emOpen" data-id="' + p.id + '">' + esc(p.title) + '</button>'; });
+      ia.forEach(function (p) { h += '<button class="pbtn" data-act="emOpen" data-id="' + p.id + '" data-cat="">' + esc(p.ia.title) + '</button>'; });
+      h += '<div class="esep"></div>';
+      cats.forEach(function (c, ci) { h += '<button class="pbtn cat" data-act="emCat" data-ci="' + ci + '"><span>' + esc(c.name) + '</span><span class="chev">›</span></button>'; });
+      h += '</div>';
+    } else if (ui.emerg === 'cat') {
+      var c = cats[ui.emCat];
+      h = '<div class="eh"><button class="back" data-act="emClose">BACK TO<br>CHECKLIST</button><h1>' + esc(c.name) + '</h1></div><div class="eb">';
+      h += '<button class="pbtn" data-act="emList">‹ EMERGENCY PROCEDURES</button>';
+      c.procedures.forEach(function (id) { h += '<button class="pbtn" data-act="emOpen" data-id="' + id + '" data-cat="' + ui.emCat + '">' + esc(proc(id).title) + '</button>'; });
       h += '</div>';
     } else {
       var p = proc(ui.emerg), n = 0;
       h = '<div class="eh"><button class="back" data-act="emClose">BACK TO<br>CHECKLIST</button><h1>' + esc(p.title) + '</h1></div><div class="eb">';
-      h += '<button class="pbtn" data-act="emList">‹ EMERGENCY PROCEDURES</button>';
+      h += ui.emCat === null ? '<button class="pbtn" data-act="emList">‹ EMERGENCY PROCEDURES</button>' : '<button class="pbtn" data-act="emCat" data-ci="' + ui.emCat + '">‹ ' + esc(cats[ui.emCat].name) + '</button>';
       if (p.ia) h += '<div class="iabox">' + p.ia.items.map(function (x) { return '<div class="r"><span>' + esc(x.item) + '</span><span>' + esc(x.action || '') + '</span></div>'; }).join('') + '</div>';
       p.steps.forEach(function (s, i) {
         if (s.t === 'step') {
@@ -521,10 +528,11 @@
       case 'phases': ui.sheet = 'phases'; renderSheet(); break;
       case 'closeSheet': ui.sheet = null; renderSheet(); break;
       case 'night': ST.prefs.theme = ST.prefs.theme === 'night' ? 'day' : 'night'; save(); render(); break;
-      case 'emerg': ui.emerg = 'list'; renderEmerg(); break;
-      case 'emClose': ui.emerg = null; ui.emDone = {}; renderEmerg(); break;
-      case 'emList': ui.emerg = 'list'; renderEmerg(); break;
-      case 'emOpen': ui.emerg = id; ui.emDone = {}; renderEmerg(); break;
+      case 'emerg': ui.emerg = 'list'; ui.emCat = null; renderEmerg(); break;
+      case 'emClose': ui.emerg = null; ui.emCat = null; ui.emDone = {}; renderEmerg(); break;
+      case 'emList': ui.emerg = 'list'; ui.emCat = null; renderEmerg(); break;
+      case 'emCat': ui.emerg = 'cat'; ui.emCat = +t.dataset.ci; ui.emDone = {}; renderEmerg(); break;
+      case 'emOpen': ui.emerg = id; ui.emCat = t.dataset.cat === '' ? null : +t.dataset.cat; ui.emDone = {}; renderEmerg(); break;
       case 'emStep': (function () { var eb = document.querySelector('#emerg .eb'), y = eb.scrollTop; ui.emDone[t.dataset.k] = !ui.emDone[t.dataset.k]; renderEmerg(); document.querySelector('#emerg .eb').scrollTop = y; })(); break;
     }
   });

@@ -2965,6 +2965,103 @@
       "text": "Do not try to lock the rear door in flight. The safety latch may disengage and the door opens. Usually this results in a separation of the door from the airplane."
      }
     ]
+   },
+   {
+    "id": "emergency_descent",
+    "title": "EMERGENCY DESCENT",
+    "group": "Fire & Smoke",
+    "steps": [
+     {
+      "t": "step",
+      "item": "Power",
+      "action": "Idle"
+     },
+     {
+      "t": "step",
+      "item": "Prop",
+      "action": "Full Forward"
+     },
+     {
+      "t": "step",
+      "item": "Roll 30° - 45° of bank to bring the nose down, maintain a positive load factor, and to keep the fire off the cockpit/view"
+     },
+     {
+      "t": "step",
+      "item": "Airspeed",
+      "action": "100 KIAS"
+     }
+    ]
+   }
+  ],
+  "categories": [
+   {
+    "name": "Fire",
+    "procedures": [
+     "fire_start",
+     "fire_flight",
+     "elec_fire",
+     "emergency_descent"
+    ]
+   },
+   {
+    "name": "Engine Out",
+    "procedures": [
+     "ef_inflight",
+     "ef_secure",
+     "restart",
+     "gliding",
+     "runway_malf"
+    ]
+   },
+   {
+    "name": "Engine Indications",
+    "procedures": [
+     "oil_press",
+     "high_oil_temp",
+     "high_cht",
+     "high_rpm",
+     "fuel_flow_loss",
+     "high_fuel_flow",
+     "low_fuel_press"
+    ]
+   },
+   {
+    "name": "Engine Controls",
+    "procedures": [
+     "mixture_fail",
+     "throttle_fail",
+     "prop_fail",
+     "starter_malf"
+    ]
+   },
+   {
+    "name": "Electrical & Avionics",
+    "procedures": [
+     "low_voltage",
+     "overvoltage",
+     "ess_bus",
+     "main_avionics_bus",
+     "mfd_pfd",
+     "ahrs",
+     "adc",
+     "bad_displays"
+    ]
+   },
+   {
+    "name": "Spin Recovery",
+    "procedures": [
+     "spin"
+    ]
+   },
+   {
+    "name": "Other Abnormals",
+    "procedures": [
+     "tire",
+     "brakes",
+     "icing",
+     "co",
+     "door"
+    ]
    }
   ]
  },
